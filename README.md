@@ -1,5 +1,7 @@
 # parasocial-repro
 
+**Read it as a page:** https://abhiramiramadas.github.io/parasocial-repro/
+
 **I reran a Harvard study on AI companions and loneliness from its raw data. Every headline number reproduced. Then I asked questions the paper didn't.**
 
 The study is De Freitas, Uğuralp, Uğuralp & Puntoni, *AI Companions Reduce Loneliness* (Harvard Business School Working Paper 24-078, 2024; later published in the *Journal of Consumer Research*, 2025). The authors shared their data and R code on [OSF](https://osf.io/hf9xe). This repo rebuilds the analysis in Python from those raw files.
