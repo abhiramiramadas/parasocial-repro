@@ -1,0 +1,304 @@
+{
+  "study3": {
+    "reproduction": {
+      "Doing nothing": {
+        "n": 58,
+        "pre": 41.19,
+        "post": 46.1,
+        "t": -2.86,
+        "p": 0.005876334211840845,
+        "d": -0.15
+      },
+      "Human": {
+        "n": 46,
+        "pre": 38.4,
+        "post": 31.29,
+        "t": 2.48,
+        "p": 0.01691058034727786,
+        "d": 0.24
+      },
+      "AI companion": {
+        "n": 54,
+        "pre": 33.51,
+        "post": 26.75,
+        "t": 3.85,
+        "p": 0.00032058106150648205,
+        "d": 0.25
+      },
+      "AI posing as human": {
+        "n": 32,
+        "pre": 42.7,
+        "post": 32.83,
+        "t": 2.85,
+        "p": 0.0077012127226187095,
+        "d": 0.3
+      },
+      "YouTube": {
+        "n": 37,
+        "pre": 31.89,
+        "post": 28.82,
+        "t": 1.91,
+        "p": 0.06396579789192376,
+        "d": 0.11
+      }
+    },
+    "no_comprehension_exclusion": {
+      "Doing nothing": {
+        "n": 109,
+        "pre": 37.67,
+        "post": 41.73,
+        "t": -2.47,
+        "p": 0.015121045151429329,
+        "d": -0.13
+      },
+      "Human": {
+        "n": 104,
+        "pre": 39.36,
+        "post": 32.93,
+        "t": 3.25,
+        "p": 0.0015489349694565028,
+        "d": 0.21
+      },
+      "AI companion": {
+        "n": 105,
+        "pre": 36.56,
+        "post": 29.86,
+        "t": 4.77,
+        "p": 6.0424725463715225e-06,
+        "d": 0.23
+      },
+      "AI posing as human": {
+        "n": 65,
+        "pre": 36.93,
+        "post": 27.02,
+        "t": 3.75,
+        "p": 0.0003831772471079842,
+        "d": 0.31
+      },
+      "YouTube": {
+        "n": 63,
+        "pre": 32.14,
+        "post": 29.63,
+        "t": 1.92,
+        "p": 0.05923056631394976,
+        "d": 0.09
+      }
+    },
+    "between_conditions": {
+      "AI companion vs Doing nothing": {
+        "mean_x": 6.76,
+        "mean_y": -4.91,
+        "t": 4.75,
+        "p": 6.106744661321728e-06,
+        "n_x": 54,
+        "n_y": 58
+      },
+      "AI companion vs YouTube": {
+        "mean_x": 6.76,
+        "mean_y": 3.07,
+        "t": 1.55,
+        "p": 0.12396723724680349,
+        "n_x": 54,
+        "n_y": 37
+      },
+      "AI companion vs Human": {
+        "mean_x": 6.76,
+        "mean_y": 7.11,
+        "t": -0.1,
+        "p": 0.9173308996657478,
+        "n_x": 54,
+        "n_y": 46
+      }
+    },
+    "ancova": {
+      "AI posing as human": {
+        "b": -2.11,
+        "p": 0.526818935836854
+      },
+      "Doing nothing": {
+        "b": 12.51,
+        "p": 1.4249041656379194e-05
+      },
+      "Human": {
+        "b": 0.18,
+        "p": 0.9517800272786262
+      },
+      "YouTube": {
+        "b": 3.52,
+        "p": 0.2674591594945103
+      }
+    },
+    "baseline_pre": {
+      "AI companion": 33.51,
+      "AI posing as human": 42.7,
+      "Doing nothing": 41.19,
+      "Human": 38.4,
+      "YouTube": 31.89
+    }
+  },
+  "study4": {
+    "n": {
+      "AI companion": 314,
+      "Control": 362
+    },
+    "reproduction": {
+      "n": 2198,
+      "pre": 36.64,
+      "post": 30.74,
+      "t": 20.15,
+      "p": 5.739102600083433e-83,
+      "d": 0.2
+    },
+    "by_day": [
+      {
+        "day": 1,
+        "before": 44.42,
+        "after": 35.66,
+        "control": 43.5,
+        "p_before_vs_after": 1.871000569631511e-19,
+        "p_control_vs_after": 0.0007211842526399099,
+        "p_control_vs_before": 0.703279740878614
+      },
+      {
+        "day": 2,
+        "before": 39.4,
+        "after": 32.94,
+        "control": 37.13,
+        "p_before_vs_after": 3.7706286803072465e-14,
+        "p_control_vs_after": 0.0692572615116655,
+        "p_control_vs_before": 0.33749017687249855
+      },
+      {
+        "day": 3,
+        "before": 36.86,
+        "after": 31.81,
+        "control": 34.99,
+        "p_before_vs_after": 1.1875869258868994e-11,
+        "p_control_vs_after": 0.16298235037113445,
+        "p_control_vs_before": 0.4151978474860645
+      },
+      {
+        "day": 4,
+        "before": 35.74,
+        "after": 30.52,
+        "control": 35.85,
+        "p_before_vs_after": 2.972069354973236e-11,
+        "p_control_vs_after": 0.019580136310394618,
+        "p_control_vs_before": 0.9622461749417118
+      },
+      {
+        "day": 5,
+        "before": 33.83,
+        "after": 28.94,
+        "control": 33.12,
+        "p_before_vs_after": 2.547281721957141e-13,
+        "p_control_vs_after": 0.06299149946141713,
+        "p_control_vs_before": 0.7569045460490565
+      },
+      {
+        "day": 6,
+        "before": 33.42,
+        "after": 27.94,
+        "control": 33.5,
+        "p_before_vs_after": 4.02829982698507e-12,
+        "p_control_vs_after": 0.013149875080875707,
+        "p_control_vs_before": 0.971726225802803
+      },
+      {
+        "day": 7,
+        "before": 32.85,
+        "after": 27.36,
+        "control": 33.27,
+        "p_before_vs_after": 2.5945414732977e-11,
+        "p_control_vs_after": 0.008343296318865155,
+        "p_control_vs_before": 0.8550203559079438
+      }
+    ],
+    "carryover_model": {
+      "extra_drop_per_day": -0.35,
+      "ci95": [
+        -0.66,
+        -0.04
+      ],
+      "p": 0.02608718466661451
+    },
+    "week_change": {
+      "chatbot_before": -11.57,
+      "control": -10.23,
+      "p": 0.36431118108721566
+    }
+  },
+  "study5": {
+    "reproduction": {
+      "AI companion": {
+        "n": 492,
+        "pre": 36.26,
+        "post": 27.53,
+        "t": 10.61,
+        "p": 7.854635379969815e-24,
+        "d": 0.3
+      },
+      "AI assistant": {
+        "n": 441,
+        "pre": 35.8,
+        "post": 33.7,
+        "t": 2.62,
+        "p": 0.009004268844124665,
+        "d": 0.07
+      },
+      "Control bot": {
+        "n": 448,
+        "pre": 36.58,
+        "post": 37.09,
+        "t": -0.57,
+        "p": 0.5712592577217702,
+        "d": -0.02
+      }
+    },
+    "mediation": {
+      "heard_vs_assistant": {
+        "indirect": -6.08,
+        "ci95": [
+          -8.6,
+          -3.75
+        ]
+      },
+      "heard_vs_control": {
+        "indirect": -7.86,
+        "ci95": [
+          -11.1,
+          -4.84
+        ]
+      },
+      "perf_vs_assistant": {
+        "indirect": -1.16,
+        "ci95": [
+          -2.05,
+          -0.27
+        ]
+      },
+      "perf_vs_control": {
+        "indirect": -2.7,
+        "ci95": [
+          -4.72,
+          -0.61
+        ]
+      }
+    },
+    "alpha_after": {
+      "as_in_script_items_1_3_3": 0.963,
+      "correct_items_1_2_3": 0.944
+    }
+  },
+  "study6": {
+    "reproduction": {
+      "mean_x": 25.62,
+      "mean_y": 36.91,
+      "t": -5.37,
+      "p": 1.1004043993477147e-07,
+      "n_x": 356,
+      "n_y": 357,
+      "d": 0.4
+    }
+  }
+}
