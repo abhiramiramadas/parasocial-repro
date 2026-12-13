@@ -18,7 +18,8 @@
     --sans: "IBM Plex Sans", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  html { scroll-padding-top: 64px; overflow-anchor: none; }
+  @media (prefers-reduced-motion: no-preference) { html:focus-within { scroll-behavior: smooth; } }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 20px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   a { color: var(--accent); text-underline-offset: 3px; }
   button { font: inherit; }
@@ -548,7 +549,7 @@ const prog = document.getElementById("progress"), toc = [...document.querySelect
 addEventListener("scroll", () => { const h = document.documentElement; prog.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%"; }, {passive: true});
 const secObs = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
-  toc.forEach(a => { const on = a.getAttribute("href") === "#" + e.target.id; a.classList.toggle("on", on); if (on) a.scrollIntoView({block: "nearest", inline: "center"}); });
+  toc.forEach(a => { const on = a.getAttribute("href") === "#" + e.target.id; a.classList.toggle("on", on); if (on) { const ol = document.getElementById("toc"); if (ol.scrollWidth > ol.clientWidth) ol.scrollTo({left: a.offsetLeft - ol.clientWidth/2 + a.offsetWidth/2, behavior: "smooth"}); } });
 }), {rootMargin: "-45% 0px -50% 0px"});
 document.querySelectorAll("section.sec").forEach(s => secObs.observe(s));
 const rev = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rev.unobserve(e.target); } }), {threshold: .1});
