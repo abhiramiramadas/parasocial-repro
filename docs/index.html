@@ -3,375 +3,730 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The relief resets — a reanalysis of “AI Companions Reduce Loneliness”</title>
-<meta name="description" content="I reran a Harvard Business School study on AI companions and loneliness from its raw data. It reproduces exactly. Then I asked a question the paper didn't.">
-<meta property="og:title" content="The relief is real. It just doesn't last.">
-<meta property="og:description" content="A reanalysis of 'AI Companions Reduce Loneliness' from its raw OSF data.">
+<title>The relief is real. It just doesn’t last. — The Observatory, Investigation 004</title>
+<meta name="description" content="An independent reanalysis of AI companions and loneliness. A Harvard Business School study reproduces exactly from its raw data. The relief it finds doesn't detectably carry over to the next day.">
+<meta property="og:title" content="The relief is real. It just doesn’t last.">
+<meta property="og:description" content="An independent reanalysis of AI companions and loneliness, from the study’s raw data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #faf7f0; --paper-2: #f2ede2; --ink: #1d1d1b; --ink-2: #45433e; --mute: #7d786d;
-    --line: #ddd6c6; --accent: #c2410c; --accent-soft: #fbe7dc; --grey: #9a958c; --good: #3f6b4f;
-    --serif: "Newsreader", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --paper: #f7f5f0; --white: #fff; --ink: #121212; --ink-2: #3d3b37; --mute: #75716a; --faint: #a7a298;
+    --line: #dcd7cc; --line-2: #ebe7de; --accent: #c2410c; --accent-soft: #fbeee6; --good: #2f6a47;
+    --grey: #8f8a80; --serif: "Newsreader", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 20px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   a { color: var(--accent); text-underline-offset: 3px; }
-  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 28px; }
-  .read { max-width: 680px; }
+  button { font: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  .read { max-width: 700px; }
   .meta { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
 
-  header.top { border-bottom: 1px solid var(--line); }
-  header.top .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; }
-  header.top a { color: var(--ink); text-decoration: none; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 50; }
+  nav.bar { position: sticky; top: 0; z-index: 40; background: rgba(247,245,240,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav.bar .wrap { display: flex; align-items: center; gap: 22px; height: 52px; }
+  nav.bar .brand { color: var(--ink); text-decoration: none; white-space: nowrap; }
+  nav.bar ol { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+  nav.bar ol::-webkit-scrollbar { display: none; }
+  nav.bar li a { display: block; padding: 6px 10px; border-radius: 999px; color: var(--mute); text-decoration: none; white-space: nowrap; font-family: var(--mono); font-size: 11.5px; letter-spacing: .03em; }
+  nav.bar li a.on { background: var(--ink); color: var(--paper); }
 
-  .hero { padding-top: 88px; padding-bottom: 56px; }
-  .hero h1 { font-weight: 400; font-size: clamp(44px, 7vw, 84px); line-height: 1.02; letter-spacing: -.02em; margin: 18px 0 24px; }
-  .hero h1 em { color: var(--accent); }
-  .hero .dek { font-size: 24px; color: var(--ink-2); max-width: 720px; margin: 0; }
-  .byline { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .open { min-height: calc(100vh - 52px); display: flex; flex-direction: column; justify-content: center; padding: 64px 0 40px; }
+  .open .kick { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .open .kick i { width: 28px; height: 1px; background: var(--accent); display: inline-block; }
+  .open h1 { font-weight: 300; font-size: clamp(48px, 8.2vw, 112px); line-height: .98; letter-spacing: -.03em; margin: 26px 0 26px; }
+  .open h1 span { display: block; opacity: 0; transform: translateY(18px); animation: rise .9s cubic-bezier(.2,.7,.2,1) forwards; }
+  .open h1 span + span { color: var(--accent); font-style: italic; animation-delay: .45s; }
+  .open .sub { font-size: clamp(21px, 2.3vw, 26px); color: var(--ink-2); margin: 0; opacity: 0; animation: fade .8s .9s forwards; }
+  .open .by { margin-top: 16px; opacity: 0; animation: fade .8s 1s forwards; }
+  .open .rule { height: 1px; background: var(--ink); margin: 40px 0 0; transform-origin: left; transform: scaleX(0); animation: draw 1s 1.15s cubic-bezier(.6,0,.2,1) forwards; }
+  .big { display: grid; grid-template-columns: 1fr 1fr 1.25fr; opacity: 0; animation: fade .8s 1.5s forwards; }
+  .big > div { padding: 24px 24px 6px 0; }
+  .big > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+  .big b { display: block; font-weight: 300; font-size: clamp(48px, 6vw, 76px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .big b.acc { color: var(--accent); }
+  .big span { display: block; font-family: var(--sans); font-size: 15px; color: var(--ink-2); margin-top: 10px; line-height: 1.4; max-width: 270px; }
+  .big .q { font-size: 21px; line-height: 1.4; }
+  .big .q .meta { display: block; margin-bottom: 10px; color: var(--accent); }
+  .scroll { margin-top: 44px; opacity: 0; animation: fade .8s 2.1s forwards; text-decoration: none; display: inline-flex; gap: 10px; align-items: center; }
+  .scroll em { font-style: normal; display: inline-block; animation: bob 1.8s 2.4s ease-in-out infinite; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes draw { to { transform: scaleX(1); } }
+  @keyframes bob { 50% { transform: translateY(5px); } }
+  @media (max-width: 820px) { .big { grid-template-columns: 1fr 1fr; } .big > div:nth-child(3) { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 1px solid var(--line); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; } }
 
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
-  .stats div { padding: 22px 18px 20px 0; }
-  .stats div + div { padding-left: 18px; border-left: 1px solid var(--line); }
-  .stats b { display: block; font-weight: 400; font-size: 44px; line-height: 1; margin-bottom: 8px; }
-  .stats b.acc { color: var(--accent); }
-  .stats span { font-size: 15px; color: var(--ink-2); line-height: 1.35; display: block; }
-  @media (max-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } .stats div:nth-child(3) { border-left: 0; padding-left: 0; } .stats div:nth-child(n+3) { border-top: 1px solid var(--line); } }
-
-  section { padding: 72px 0 8px; }
-  .sn { color: var(--accent); margin-bottom: 14px; }
-  h2 { font-weight: 400; font-size: clamp(30px, 4vw, 42px); line-height: 1.1; letter-spacing: -.01em; margin: 0 0 22px; }
-  h3 { font-weight: 500; font-size: 22px; margin: 36px 0 10px; }
+  section.sec { padding: 96px 0 12px; border-top: 1px solid var(--line); margin-top: 40px; }
+  .sn { display: flex; gap: 14px; align-items: baseline; margin-bottom: 18px; }
+  .sn b { font-family: var(--mono); font-weight: 500; font-size: 13px; color: var(--accent); }
+  h2 { font-weight: 300; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 24px; max-width: 860px; }
+  h3 { font-weight: 400; font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
   p { margin: 0 0 20px; }
-  .pull { font-size: clamp(26px, 3.2vw, 34px); line-height: 1.25; border-left: 3px solid var(--accent); padding-left: 22px; margin: 40px 0; max-width: 820px; }
+  .lede { font-size: 23px; color: var(--ink-2); }
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
 
-  figure { margin: 34px 0 30px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 22px 22px 14px; }
-  figcaption { font-family: var(--mono); font-size: 12px; color: var(--mute); margin-top: 12px; line-height: 1.5; }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .btn { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); padding: 7px 12px; border-radius: 999px; cursor: pointer; }
-  .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 26px; margin: 30px 0; min-width: 0; }
+  @media (max-width: 600px) { .panel { padding: 18px; } .tbl table { min-width: 620px; } }
+  .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: baseline; margin-bottom: 18px; }
+  .note { font-family: var(--sans); font-size: 13.5px; color: var(--mute); line-height: 1.5; margin: 14px 0 0; }
+  .tag { display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; border: 1px solid currentColor; }
+  .t-paper { color: var(--ink-2); } .t-confirmed { color: var(--good); } .t-new { color: var(--accent); } .t-spec { color: var(--grey); border-style: dashed; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { font-family: var(--mono); font-size: 12px; letter-spacing: .03em; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); padding: 8px 13px; border-radius: 999px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+  .btn[aria-pressed="true"], .btn[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .btn .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; font-family: var(--sans); font-size: 15px; user-select: none; }
+  .switch input { appearance: none; width: 42px; height: 24px; border-radius: 99px; background: var(--line); position: relative; cursor: pointer; transition: background .2s; margin: 0; flex: none; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { transform: translateX(18px); }
+
+  .tl { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; margin: 40px 0 10px; }
+  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: var(--ink); }
+  .tl > div { position: relative; padding: 30px 22px 0 0; }
+  .tl > div::before { content: ""; position: absolute; top: 2px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+  .tl > div.me::before { background: var(--accent); border-color: var(--accent); }
+  .tl h4 { font-weight: 400; font-size: 19px; line-height: 1.3; margin: 8px 0 6px; }
+  .tl p { font-family: var(--sans); font-size: 14.5px; color: var(--ink-2); line-height: 1.5; margin: 0; }
+  @media (max-width: 820px) {
+    .tl { grid-template-columns: 1fr; margin-left: 6px; }
+    .tl::before { left: 5px; right: auto; top: 0; bottom: 0; width: 1px; height: auto; }
+    .tl > div { padding: 0 0 26px 30px; }
+    .tl > div::before { top: 4px; }
+  }
+
+  .steps { list-style: none; padding: 0; margin: 34px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); counter-reset: s; border-top: 1px solid var(--ink); }
+  .steps li { counter-increment: s; padding: 20px 18px 22px 0; }
+  .steps li + li { padding-left: 18px; border-left: 1px solid var(--line); }
+  .steps li::before { content: counter(s, decimal-leading-zero); font-family: var(--mono); font-size: 12px; color: var(--accent); display: block; margin-bottom: 14px; }
+  .steps h4 { font-weight: 400; font-size: 20px; line-height: 1.2; margin: 0 0 8px; }
+  .steps p { font-family: var(--sans); font-size: 14.5px; line-height: 1.5; color: var(--ink-2); margin: 0 0 12px; }
+  .steps a { font-family: var(--mono); font-size: 11.5px; display: block; margin-top: 4px; word-break: break-word; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr; } .steps li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); } .steps li { padding: 18px 0; } }
+  .stamp { display: inline-flex; align-items: center; gap: 12px; margin-top: 24px; font-family: var(--mono); font-size: 13px; color: var(--good); border: 1px solid var(--good); padding: 8px 14px; border-radius: 6px; }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 18px; }
+  .compare > div { background: var(--paper); padding: 20px; }
+  .compare .val { font-weight: 300; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; font-variant-numeric: tabular-nums; margin: 8px 0 4px; }
+  .compare .sm { font-family: var(--sans); font-size: 14px; color: var(--ink-2); }
+  .match { display: flex; gap: 10px; align-items: center; font-family: var(--mono); font-size: 12.5px; margin-top: 16px; color: var(--good); }
+  .match.warn { color: var(--accent); }
+  .explain { font-family: var(--sans); font-size: 16px; line-height: 1.6; color: var(--ink-2); margin-top: 16px; }
+  @media (max-width: 620px) { .compare { grid-template-columns: 1fr; } }
+
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: center; margin: 4px 0 22px; }
+  .flow .n { font-weight: 300; font-size: 48px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .flow .split { display: grid; gap: 8px; }
+  .flow .seg { height: 12px; border-radius: 3px; }
+  .flow .lab { font-family: var(--sans); font-size: 14px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 10px; }
+  @media (max-width: 620px) { .flow { grid-template-columns: 1fr; } .flow .arrow { display: none; } }
+
+  .chart { position: relative; width: 100%; }
   svg text { font-family: var(--mono); }
-  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 12px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; opacity: 0; transition: opacity .12s; white-space: nowrap; }
-  .chart { position: relative; }
+  .tip { position: absolute; z-index: 5; pointer-events: none; background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 12px; line-height: 1.55; padding: 9px 11px; border-radius: 6px; opacity: 0; transition: opacity .12s; white-space: nowrap; }
+  .tip b { color: #f3b28f; font-weight: 500; }
+  .live { font-family: var(--sans); font-size: 16px; line-height: 1.55; background: var(--accent-soft); border-radius: 8px; padding: 14px 18px; margin-top: 16px; min-height: 76px; }
+  .live b { font-weight: 500; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 17px; margin: 10px 0 8px; }
-  th { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); font-weight: 400; text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--ink); }
-  td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  td.n { font-family: var(--mono); font-size: 14.5px; white-space: nowrap; }
-  .ok { color: var(--good); font-family: var(--mono); font-size: 13px; }
-  .tbl-wrap { overflow-x: auto; }
+  .ab { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  @media (max-width: 760px) { .ab { grid-template-columns: 1fr; } }
+  .ab h3 { margin-top: 10px; }
+  .bars { display: flex; align-items: flex-end; gap: 28px; height: 230px; padding: 0 6px; border-bottom: 1px solid var(--ink); margin-top: 22px; }
+  .bars .b { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .bars .bv { font-weight: 300; font-size: 40px; line-height: 1; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  .bars .bb { width: 100%; max-width: 120px; height: 0; background: var(--ink); border-radius: 4px 4px 0 0; transition: height 1.1s cubic-bezier(.2,.7,.2,1); }
+  .bars .b.after .bb { background: var(--accent); }
+  .bars .b.after .bv { color: var(--accent); }
+  .barlabels { display: flex; gap: 28px; padding: 10px 6px 0; }
+  .barlabels span { flex: 1; text-align: center; font-family: var(--mono); font-size: 12px; color: var(--mute); }
+  .verdict { margin-top: 20px; display: flex; gap: 10px; align-items: center; font-family: var(--mono); font-size: 13px; }
+  .verdict i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; display: inline-block; flex: none; }
 
-  .findings { list-style: none; padding: 0; margin: 26px 0 0; counter-reset: f; border-top: 1px solid var(--line); }
-  .findings li { counter-increment: f; display: grid; grid-template-columns: 54px 1fr; gap: 10px; padding: 20px 0; border-bottom: 1px solid var(--line); }
-  .findings li::before { content: counter(f, decimal-leading-zero); font-family: var(--mono); font-size: 13px; color: var(--accent); padding-top: 5px; }
-  .findings p { margin: 0; }
-  .findings b { font-weight: 500; }
+  .results3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 30px 0; }
+  .results3 > div { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .results3 .vs { font-family: var(--mono); font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
+  .results3 .nums { font-weight: 300; font-size: 30px; margin: 10px 0 2px; font-variant-numeric: tabular-nums; }
+  .results3 .nums small { font-size: 15px; color: var(--mute); }
+  .results3 .res { font-family: var(--sans); font-size: 15px; font-weight: 500; margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+  .results3 .res i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
+  .results3 p { font-family: var(--sans); font-size: 14px; color: var(--ink-2); margin: 8px 0 0; line-height: 1.5; }
+  @media (max-width: 820px) { .results3 { grid-template-columns: 1fr; } }
 
-  .guide { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 26px; }
-  .guide div { background: #fff; padding: 20px 22px; }
-  .guide h4 { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; font-weight: 500; margin: 0 0 8px; color: var(--accent); }
-  .guide p { font-size: 17px; line-height: 1.5; margin: 0 0 8px; }
-  .guide p.eg { font-size: 15.5px; color: var(--ink-2); margin: 0; }
-  @media (max-width: 760px) { .guide { grid-template-columns: 1fr; } }
-  .means { background: var(--accent-soft); border-radius: 8px; padding: 16px 20px; font-size: 17.5px; line-height: 1.55; margin: 18px 0 22px; }
-  .means b { font-weight: 500; }
-  .means p { margin: 0 0 10px; } .means p:last-child { margin: 0; }
-  .stats em { font-style: normal; display: block; font-size: 14px; color: var(--mute); margin-top: 6px; line-height: 1.4; }
-  pre { background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 14px; line-height: 1.6; padding: 18px 20px; border-radius: 8px; overflow-x: auto; }
-  code { font-family: var(--mono); font-size: .85em; background: var(--paper-2); padding: 1px 5px; border-radius: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 18px 0; }
+  .pgrid > div { background: var(--paper); padding: 16px 18px; }
+  .pgrid b { display: block; font-weight: 300; font-size: 34px; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 620px) { .pgrid { grid-template-columns: 1fr; } }
+
+  .ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 30px; }
+  .ladder > div { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .ladder h4 { font-weight: 400; font-size: 20px; margin: 12px 0 10px; line-height: 1.2; }
+  .ladder ul { padding-left: 18px; margin: 0; font-family: var(--sans); font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+  .ladder li { margin-bottom: 8px; }
+  @media (max-width: 980px) { .ladder { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .ladder { grid-template-columns: 1fr; } }
+
+  .gloss { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 26px; }
+  .gloss > div { background: var(--white); padding: 20px 22px; }
+  .gloss h4 { font-family: var(--mono); font-weight: 500; font-size: 13px; color: var(--accent); margin: 0 0 8px; letter-spacing: .03em; }
+  .gloss p { font-family: var(--sans); font-size: 15.5px; line-height: 1.55; margin: 0 0 8px; color: var(--ink); }
+  .gloss p.eg { color: var(--mute); font-size: 14.5px; margin: 0; }
+  @media (max-width: 760px) { .gloss { grid-template-columns: 1fr; } }
+
+  .cite, .term { border: 0; background: none; padding: 0; cursor: pointer; color: var(--accent); }
+  .cite { font-family: var(--mono); font-size: .62em; vertical-align: super; margin-left: 1px; }
+  .term { font-family: inherit; font-size: inherit; color: inherit; border-bottom: 1px dotted var(--accent); }
+  .pop { position: absolute; z-index: 60; max-width: 340px; background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 14px; line-height: 1.5; padding: 14px 16px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: none; }
+  .pop a { color: #f3b28f; }
+
+  .code { position: relative; }
+  .copy { position: absolute; top: 10px; right: 10px; font-family: var(--mono); font-size: 11px; background: #2a2a28; color: var(--paper); border: 1px solid #44433f; border-radius: 5px; padding: 5px 9px; cursor: pointer; }
+  pre { background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 13.5px; line-height: 1.65; padding: 18px 20px; border-radius: 8px; overflow-x: auto; margin: 0; }
+  code { font-family: var(--mono); font-size: .82em; background: var(--line-2); padding: 1px 5px; border-radius: 4px; }
   pre code { background: none; padding: 0; font-size: inherit; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 15px; }
+  th { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); font-weight: 400; text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--ink); }
+  td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.n { font-family: var(--mono); font-size: 13.5px; white-space: nowrap; }
+  .tbl { overflow-x: auto; }
 
-  .refs { font-size: 16.5px; color: var(--ink-2); padding-left: 20px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .cols > *, .ab > *, .results3 > *, .ladder > * { min-width: 0; }
+  @media (max-width: 820px) { .cols { grid-template-columns: 1fr; gap: 10px; } }
+  .refs { font-family: var(--sans); font-size: 15px; color: var(--ink-2); padding-left: 22px; line-height: 1.55; }
   .refs li { margin-bottom: 10px; }
-  footer { margin-top: 80px; border-top: 1px solid var(--line); padding: 28px 0 60px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .cta a { font-family: var(--mono); font-size: 12.5px; text-decoration: none; border: 1px solid var(--ink); color: var(--ink); padding: 10px 16px; border-radius: 999px; }
+  .cta a.primary { background: var(--ink); color: var(--paper); }
+  footer { margin-top: 90px; border-top: 1px solid var(--ink); padding: 26px 0 70px; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
 </style>
 </head>
 <body>
+<div class="progress" id="progress"></div>
 
-<header class="top">
+<nav class="bar" aria-label="Sections">
   <div class="wrap">
-    <a class="meta" href="https://abhiramiramadas.github.io/observatory/">← The Observatory</a>
-    <a class="meta" href="https://github.com/abhiramiramadas/parasocial-repro">Code on GitHub</a>
+    <a class="brand meta" href="https://abhiramiramadas.github.io/observatory/">The Observatory</a>
+    <ol id="toc">
+      <li><a href="#question">01 Question</a></li>
+      <li><a href="#method">02 Method</a></li>
+      <li><a href="#explore">03 Reproduction</a></li>
+      <li><a href="#relief">04 Relief</a></li>
+      <li><a href="#trap">05 Comparisons</a></li>
+      <li><a href="#evidence">06 Evidence</a></li>
+      <li><a href="#guide">07 Reading the numbers</a></li>
+    </ol>
   </div>
-</header>
+</nav>
 
 <main>
-  <div class="wrap hero">
-    <div class="meta">Reanalysis · Investigation 004 · December 2026</div>
-    <h1>The relief is real.<br><em>It just doesn’t last.</em></h1>
-    <p class="dek">I reran a Harvard Business School study on AI companions and loneliness from its raw data. Every headline number reproduced. Then I asked a question the paper didn’t.</p>
-    <div class="byline meta"><span>By Abhirami Ramadas</span><span>Data: De Freitas et al., OSF hf9xe</span></div>
-  </div>
-
-  <div class="wrap">
-    <div class="stats">
-      <div><b>4 / 4</b><span>studies reproduced to two decimal places</span><em>My numbers came out the same as the paper’s. The study is solid.</em></div>
-      <div><b>−5 to −9</b><span>points of loneliness after each 15-minute chat</span><em>On a 0–100 scale. A real but modest dip, like going from 36 to 30.</em></div>
-      <div><b class="acc">0 / 7</b><span>days the chatbot group started less lonely than controls</span><em>The dip didn’t stick. Each morning they were back where non-users were.</em></div>
-      <div><b>p = 0.12</b><span>chatbot vs YouTube, compared directly</span><em>Too uncertain to call. The chatbot may help more than YouTube, or not.</em></div>
+  <header class="wrap open" id="top">
+    <div class="kick meta"><i></i>The Observatory / Investigation 004</div>
+    <h1><span>The relief is real.</span><span>It just doesn’t last.</span></h1>
+    <p class="sub">An independent reanalysis of AI companions and loneliness.</p>
+    <div class="by meta">By Abhirami Ramadas · December 2026 · 8 min read</div>
+    <div class="rule"></div>
+    <div class="big">
+      <div><b data-count="-5|-9">−5 to −9</b><span>loneliness points lower right after each 15-minute chat, on a 0–100 scale</span></div>
+      <div><b class="acc" data-count="0|7">0 / 7</b><span>days the chatbot group started with a detectably lower score than people who never used it</span></div>
+      <div class="q"><span class="meta">A question worth investigating</span>If talking to an AI companion makes people feel less lonely, why don’t they start the next day feeling less lonely?</div>
     </div>
-  </div>
+    <a class="scroll meta" href="#question">Scroll to investigate <em>↓</em></a>
+  </header>
 
   <div class="wrap">
-    <section id="guide">
-      <div class="meta sn">00 — How to read the numbers</div>
-      <div class="read">
-        <h2>A two-minute guide</h2>
-        <p>You don’t need a statistics background to follow this page. These are the only terms it uses. Each comes with an example from this study.</p>
+    <section class="sec" id="question">
+      <div class="sn"><b>01</b><span class="meta">The question</span></div>
+      <h2 class="reveal">Two good studies seemed to disagree</h2>
+      <div class="read reveal">
+        <p class="lede">One found that chatting with an AI companion reduces loneliness. Another found that heavy chatbot users ended up lonelier. They can’t both be the whole story.</p>
+        <p>In <em>AI Companions Reduce Loneliness</em>, Julian De Freitas and colleagues found that 15 minutes with a caring chatbot left people less lonely, about as much as chatting with a stranger<button class="cite" data-ref="1">1</button>. A four-week trial by MIT and OpenAI found that people who chose to use a chatbot more ended up lonelier and more dependent on it<button class="cite" data-ref="2">2</button>.</p>
+        <p>The Harvard team published all their participant-level data. So instead of choosing a side, I checked their work from scratch, then asked it a new question.</p>
       </div>
-      <div class="guide">
-        <div><h4>Loneliness score (0–100)</h4><p>Participants rated statements like “I feel left out” and “I feel isolated from others” on a 0–100 scale, where higher means lonelier. Their score is the average of three or four such statements.</p><p class="eg">Example: most groups here started between 31 and 46 out of 100.</p></div>
-        <div><h4>Points</h4><p>A change on that 0–100 scale. “−6.8 points” means the group’s average score went down by 6.8.</p><p class="eg">Example: 33.51 before a chat, 26.75 after, so a drop of 6.8 points.</p></div>
-        <div><h4>n</h4><p>How many people are in a group. Bigger groups give more reliable averages.</p><p class="eg">Example: n = 54 means 54 people chatted with the AI companion in Study 3.</p></div>
-        <div><h4>p-value</h4><p>How surprised you should be if there were really no difference. Small p (below 0.05, by convention) means the difference is unlikely to be just chance. Large p means the data can’t tell.</p><p class="eg">Example: p &lt; .001 means “almost certainly real”. p = 0.12 means “can’t tell”. That doesn’t mean “no difference”.</p></div>
-        <div><h4>Effect size (d)</h4><p>How big a change is compared with how much people normally vary. Roughly: 0.2 is small, 0.5 medium, 0.8 large.</p><p class="eg">Example: d = 0.25 for the chatbot is a small but real effect, noticeable rather than life-changing.</p></div>
-        <div><h4>t</h4><p>A step on the way to the p-value: the size of a difference divided by how noisy the data is. Bigger t means a clearer signal.</p><p class="eg">Example: t = 20.15 in Study 4 is huge because there were 300+ people, each measured 7 days.</p></div>
-        <div><h4>95% confidence interval [a, b]</h4><p>The range the true value most likely falls in. If the range doesn’t include 0, the effect is probably real.</p><p class="eg">Example: [−8.6, −3.8] means the true effect is likely somewhere between 3.8 and 8.6 points.</p></div>
-        <div><h4>“Reproduced to two decimals”</h4><p>I took the authors’ raw data, wrote my own code from scratch, and got exactly the numbers printed in their paper, e.g. 33.51 and 26.75.</p><p class="eg">It means the paper’s numbers were calculated and reported accurately.</p></div>
+      <div class="tl reveal" aria-label="Timeline of the evidence">
+        <div><span class="meta">Jul 2024</span><h4>The working paper</h4><p>De Freitas et al. post six studies showing AI companions reduce loneliness in the moment and across a week.</p></div>
+        <div><span class="meta">Mar 2025</span><h4>The MIT/OpenAI trial</h4><p>981 people, four weeks. Heavier voluntary use goes with more loneliness and dependence.</p></div>
+        <div><span class="meta">2025</span><h4>Published</h4><p>The Harvard study appears in the <em>Journal of Consumer Research</em>. Data and code are on OSF.</p></div>
+        <div class="me"><span class="meta" style="color:var(--accent)">Dec 2026</span><h4>This reanalysis</h4><p>The study reproduces exactly. A new test finds no detectable carry-over from one day to the next.</p></div>
       </div>
     </section>
 
-    <section id="question">
-      <div class="meta sn">01 — The question</div>
-      <div class="read">
-        <h2>Two good studies that seemed to disagree</h2>
-        <p>In <em>AI Companions Reduce Loneliness</em>, Julian De Freitas and colleagues found that 15 minutes with a caring chatbot left people less lonely. The drop was about as big as chatting with a stranger, and it showed up every day for a week.</p>
-        <p>A <a href="https://arxiv.org/abs/2503.17473">four-week trial by MIT and OpenAI</a> with 981 people found the opposite pattern: people who used a chatbot more ended up lonelier and more dependent on it.</p>
-        <p>The Harvard team shared all their raw data and code on <a href="https://osf.io/hf9xe">OSF</a>. So instead of taking either side on trust, I rebuilt their analysis in Python, from the raw survey files, one exclusion rule at a time.</p>
-      </div>
-    </section>
-
-    <section id="reproduction">
-      <div class="meta sn">02 — Does it reproduce?</div>
-      <div class="read">
-        <h2>Yes, exactly</h2>
-        <p>Every number I checked matched the paper to two decimals. That’s rarer than it should be, and it says a lot for the authors.</p>
-      </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>Study</th><th>What it tests</th><th>Paper</th><th>My rerun</th><th></th></tr></thead>
-          <tbody>
-            <tr><td>Study 3</td><td>One chat, AI companion: loneliness before → after</td><td class="n">33.51 → 26.75</td><td class="n">33.51 → 26.75</td><td class="ok">match</td></tr>
-            <tr><td>Study 4</td><td>Seven daily chats, all days pooled</td><td class="n">36.64 → 30.74, t = 20.15</td><td class="n">36.64 → 30.74, t = 20.15</td><td class="ok">match</td></tr>
-            <tr><td>Study 5</td><td>“Feeling heard” explains the effect (vs AI assistant)</td><td class="n">−6.08</td><td class="n">−6.08 [−8.6, −3.8]</td><td class="ok">match</td></tr>
-            <tr><td>Study 6</td><td>Loneliness asked only afterwards: companion vs basic bot</td><td class="n">25.62 vs 36.91</td><td class="n">25.62 vs 36.91</td><td class="ok">match</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="means read">
-        <p><b>What these rows mean.</b> <b>Study 3:</b> people who chatted with the AI companion for 15 minutes dropped from 33.51 to 26.75 on the loneliness scale. <b>Study 4:</b> across all 7 days, the average chat took people from 36.64 to 30.74; the t of 20.15 says this drop is very clearly not chance.</p>
-        <p><b>Study 5:</b> the AI companion cut loneliness by 8.7 points and a plain AI assistant by only 2.1. The −6.08 says about 6 of that 6.6-point gap comes from one thing: people felt <em>heard</em> by the companion. <b>Study 6:</b> people only rated loneliness after chatting, so they couldn’t be influenced by answering the same question twice. The companion group still scored 11 points lower than people who used a basic bot.</p>
-      </div>
-      <p class="read" style="margin-top:22px">The part that worried me most was the exclusions. Study 3 dropped <b>305 of 601</b> people for failing a comprehension check. I put them all back. The chatbot group still got less lonely: 36.6 → 29.9, n = 105, p &lt; .001. In plain words: even including people who may not have followed the instructions, the drop is still there and still clear.</p>
-    </section>
-
-    <section id="reset">
-      <div class="meta sn">03 — The question the paper didn’t ask</div>
-      <div class="read">
-        <h2>The relief resets by the next day</h2>
-        <p>Study 4 ran for a week. One group chatted with the AI every day and rated their loneliness before and after. A control group just rated their loneliness once a day. The paper reports the drop <em>within</em> each session, which is real every single day.</p>
-        <p>But if the chatbot helps, people should also start each day a little less lonely than those who never used it. The chart below shows both.</p>
-      </div>
-      <div class="means read">
-        <p><b>How to read this chart.</b> Each dot is a group’s average loneliness score that day, from 0 to 100. <b>Higher on the chart = lonelier. Lower = less lonely.</b></p>
-        <p><b>Black open circles:</b> the chatbot group, just before that day’s chat. <b>Orange dots:</b> the same people right after 15 minutes of chatting. <b>The number between them</b> (like −8.8) is how much loneliness dropped during that one chat. <b>Grey line:</b> the control group, who never chatted, rating their loneliness once a day.</p>
-        <p><b>Lines sloping down</b> from left to right mean people felt less lonely as the week went on. The key question is whether the black line ends up <em>below</em> the grey line. That would show a lasting benefit.</p>
-      </div>
-      <figure class="card">
-        <div class="controls" role="group" aria-label="Lines to show">
-          <button class="btn" data-line="after" aria-pressed="true"><span style="color:#c2410c">●</span> After chatting</button>
-          <button class="btn" data-line="before" aria-pressed="true">○ Before chatting</button>
-          <button class="btn" data-line="control" aria-pressed="true"><span style="color:#9a958c">●</span> Control group (no chatbot)</button>
-        </div>
-        <div class="chart" id="c4"><div class="tip"></div></div>
-        <figcaption>Loneliness score, 0–100 (higher = lonelier), average per day. On a phone, tap a point to see its numbers. Chatbot group n = 314, control n = 362: everyone who completed all 7 days. Orange numbers = drop during that day’s 15-minute chat. Hover any point for all three values.</figcaption>
-      </figure>
-      <div class="read">
-        <p>Before each day’s chat, the chatbot group was no less lonely than the control group, on all seven days (p between 0.34 and 0.97). Across the week, their starting loneliness fell 11.6 points, against 10.2 for people who never used it. That difference isn’t significant (p = 0.36). A mixed model allows at most a small carry-over, about a third of a point a day (95% CI 0.04 to 0.66).</p>
-      </div>
-      <div class="means read">
-        <p><b>What this means.</b> Look at the black line (before chatting) and the grey line (people who never chatted). They sit almost on top of each other every day. If the chatbot had a lasting benefit, the black line would drift below the grey one as the week goes on. It doesn’t.</p>
-        <p><b>The p-values of 0.34 to 0.97</b> say the before-chat scores and the control scores are indistinguishable on every day. <b>Both lines fall</b> over the week (by about 11 and 10 points), probably because just taking part in a study, and being asked about your feelings daily, changes how people answer. <b>The “third of a point a day”</b> is the most the data allows for a lasting effect: across a week, at most about 2 points, small next to the 5–9 point dip each chat gives.</p>
-      </div>
-      <p class="pull">A caring chatbot works like a warm drink: it genuinely helps right now. By the next morning, the lift is gone.</p>
-      <div class="read">
-        <p>That’s what reconciles the two studies for me. If the lift doesn’t last, you might keep coming back for it, which could be part of what the MIT trial saw in its heaviest users. That last part is my guess. Neither study tested it.</p>
-      </div>
-    </section>
-
-    <section id="youtube">
-      <div class="meta sn">04 — A statistics trap</div>
-      <div class="read">
-        <h2>It matched a human. It didn’t clearly beat YouTube.</h2>
-        <p>Study 3 compared the chatbot with other ways to spend 15 minutes. The paper tests each one against itself: the chatbot’s drop was significant, YouTube’s wasn’t. But “one was significant and the other wasn’t” doesn’t mean the two are different. So I compared them directly.</p>
-      </div>
-      <figure class="card">
-        <div class="chart" id="c3"><div class="tip"></div></div>
-        <figcaption>Change in loneliness after one 15-minute session. Open circle = before, dot = after. “Talking to a stranger” means chatting with another participant.</figcaption>
-      </figure>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>Direct comparison</th><th>Drop: AI companion</th><th>Drop: other</th><th>p</th><th>Reading</th></tr></thead>
-          <tbody>
-            <tr><td>vs doing nothing</td><td class="n">6.8</td><td class="n">−4.9</td><td class="n">&lt; .001</td><td>Clearly better</td></tr>
-            <tr><td>vs YouTube</td><td class="n">6.8</td><td class="n">3.1</td><td class="n">0.12</td><td>Can’t tell apart</td></tr>
-            <tr><td>vs talking to a stranger</td><td class="n">6.8</td><td class="n">7.1</td><td class="n">0.92</td><td>Practically the same</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="means read" style="margin-top:18px">
-        <p><b>What this means.</b> <b>Drop</b> is how many points loneliness fell in 15 minutes. A negative drop (−4.9 for doing nothing) means loneliness went <em>up</em>.</p>
-        <p><b>vs doing nothing, p &lt; .001:</b> the chatbot is clearly better than sitting alone. <b>vs YouTube, p = 0.12:</b> the chatbot’s drop is about twice as big, but the groups are small, so a gap this size could easily be chance. We can’t say which is better. <b>vs a stranger, p = 0.92:</b> the drops are nearly identical (6.8 vs 7.1). As far as this data shows, 15 minutes with the chatbot felt about as good as 15 minutes with a real person.</p>
-        <p>The groups were small (37 to 58 people), so this doesn’t show YouTube works as well. It shows this data can’t separate them.</p>
-      </div>
-    </section>
-
-    <section id="findings">
-      <div class="meta sn">05 — Everything I found</div>
-      <h2>Six findings</h2>
-      <ol class="findings read">
-        <li><p><b>It reproduces exactly.</b> Studies 3–6, every number checked, to two decimals.</p></li>
-        <li><p><b>It survives without the big exclusion.</b> Putting back the 305 excluded people doesn’t change Study 3’s result.</p></li>
-        <li><p><b>The relief resets.</b> No meaningful build-up across seven days of daily chats.</p></li>
-        <li><p><b>“On par with a human” holds.</b> “Better than YouTube” isn’t supported by a direct test.</p></li>
-        <li><p><b>Two numbers look swapped in the 2024 working paper.</b> In Study 5, the data gives the “performance” path as −1.16 vs the AI assistant and −2.70 vs the basic bot. The paper prints them the other way round. The data’s order is the sensible one, since the basic bot was rated far worse. The main conclusion, that feeling heard matters most, doesn’t change. In plain words: a labelling mix-up in the text, not a wrong result.</p></li>
-        <li><p><b>A small slip in a reliability check.</b> The scripts compute the “after” scale’s reliability on items 1, 3, 3 instead of 1, 2, 3 (α 0.963 vs 0.944). The scores use the right items, so no result changes. α (alpha) measures whether the three questions agree with each other; both values mean “very consistent”.</p></li>
+    <section class="sec" id="method">
+      <div class="sn"><b>02</b><span class="meta">How I checked the science</span></div>
+      <h2 class="reveal">Inside the reanalysis</h2>
+      <p class="read reveal">Reproducing a study means getting the same results from the same data with independently written code. It checks the analysis, not whether the original experiment was well designed or would replicate with new people.</p>
+      <ol class="steps reveal">
+        <li><h4>Original research</h4><p>The 2024 working paper: six studies, their exclusion rules and statistical tests.</p><a href="https://arxiv.org/abs/2407.19096">arXiv 2407.19096</a></li>
+        <li><h4>Raw data</h4><p>Downloaded every participant’s survey responses from the authors’ OSF archive.</p><a href="https://osf.io/hf9xe">osf.io/hf9xe</a></li>
+        <li><h4>Independent code</h4><p>Rebuilt each exclusion rule and test in Python, without running the authors’ R scripts.</p><a href="https://github.com/abhiramiramadas/parasocial-repro/blob/main/repro/load.py">repro/load.py</a><a href="https://github.com/abhiramiramadas/parasocial-repro/blob/main/repro/run_all.py">repro/run_all.py</a></li>
+        <li><h4>Validation</h4><p>Compared every mean, sample size and test statistic with the paper. Automated tests fail if any number drifts.</p><a href="https://github.com/abhiramiramadas/parasocial-repro/blob/main/results/REPORT.md">results/REPORT.md</a><a href="https://github.com/abhiramiramadas/parasocial-repro/blob/main/tests/test_reproduction.py">tests/</a></li>
+        <li><h4>New investigation</h4><p>Tested what the paper didn’t: lasting effects, direct comparisons between conditions, and results without exclusions.</p><a href="https://github.com/abhiramiramadas/parasocial-repro/blob/main/results/results.json">results/results.json</a></li>
       </ol>
+      <div class="stamp reveal">✓ 4 of 4 studies reproduced to two decimal places</div>
     </section>
 
-    <section id="meaning">
-      <div class="meta sn">06 — What it means</div>
-      <div class="read">
-        <h2>Good for what, and for how long?</h2>
-        <p>I went in asking whether AI companions are good or bad. I came out thinking that’s the wrong question. For a bad evening, this evidence says a caring chatbot genuinely helps, about as much as a chat with a stranger. As a substitute for people, nothing here shows it builds anything that lasts. The bond isn’t the problem. The dose might be.</p>
+    <section class="sec" id="explore">
+      <div class="sn"><b>03</b><span class="meta">Explore the reproduction</span></div>
+      <h2 class="reveal">Paper vs reproduction, study by study</h2>
+      <p class="read reveal">Pick a study. On the left is what the paper reports; on the right, what my independent code produced from the raw data.</p>
+      <div class="panel reveal">
+        <div class="btns" role="tablist" id="studyTabs">
+          <button class="btn" role="tab" data-s="3" aria-selected="true">Study 3 · One chat</button>
+          <button class="btn" role="tab" data-s="4" aria-selected="false">Study 4 · Seven days</button>
+          <button class="btn" role="tab" data-s="5" aria-selected="false">Study 5 · Why it works</button>
+          <button class="btn" role="tab" data-s="6" aria-selected="false">Study 6 · Asked once</button>
+        </div>
+        <div id="studyView"></div>
+      </div>
+
+      <h3 class="reveal" style="margin-top:56px">What didn’t match perfectly?</h3>
+      <p class="read reveal">Two small things, neither of which changes a conclusion. They’re listed because reporting them is part of the job.</p>
+      <div class="panel reveal tbl">
+        <table>
+          <thead><tr><th>Where</th><th>Paper says</th><th>Data gives</th><th>Explanation</th><th>Changes a conclusion?</th></tr></thead>
+          <tbody>
+            <tr><td>Study 5, “performance” path</td><td class="n">−2.70 vs assistant<br>−1.16 vs basic bot</td><td class="n">−1.16 vs assistant<br>−2.70 vs basic bot</td><td>The two values appear swapped in the working paper’s text. The data’s order is the plausible one: the basic bot was rated far worse on performance (51 vs 69 out of 100).</td><td>No. “Feeling heard” still matters far more than performance.</td></tr>
+            <tr><td>Studies 5 &amp; 6, reliability of the “after” scale</td><td class="n">α computed on items 1, 3, 3</td><td class="n">α 0.963 → 0.944<br>(Study 5) on items 1, 2, 3</td><td>The R script repeats item 3 instead of using item 2 when checking that the questions agree. The loneliness scores themselves use the correct items.</td><td>No. Both values mean the questions agree very well.</td></tr>
+          </tbody>
+        </table>
+        <p class="note">I haven’t checked whether the published journal version corrected these.</p>
+      </div>
+
+      <h3 class="reveal" style="margin-top:56px">What if we include everyone?</h3>
+      <p class="read reveal">Study 3 excluded more than half its participants for failing a comprehension check. That’s a standard, pre-planned rule, but exclusions can shape results, so this is a sensitivity analysis: rerun with everyone put back.</p>
+      <div class="panel reveal">
+        <div class="flow" aria-label="Study 3 participant exclusions">
+          <div><span class="meta">Passed attention checks</span><div class="n">601</div></div>
+          <div class="arrow meta">→</div>
+          <div class="split">
+            <div class="seg" style="background:var(--ink);width:49.3%"></div><div class="lab"><span><b>296</b> passed the comprehension check</span><span>49%</span></div>
+            <div class="seg" style="background:var(--line);width:50.7%"></div><div class="lab"><span><b>305</b> failed and were excluded</span><span>51%</span></div>
+          </div>
+        </div>
+        <div class="panel-head" style="border-top:1px solid var(--line);padding-top:18px">
+          <label class="switch"><input type="checkbox" id="exclToggle"> <span id="exclLabel"></span></label>
+          <span class="meta">Loneliness 0–100 · before ○ → after ●</span>
+        </div>
+        <div class="chart" id="cExcl"><div class="tip"></div></div>
+        <div class="live" id="exclText"></div>
+        <p class="note">Counts shown are people in these five groups after all of the paper’s other rules (e.g. invalid YouTube uploads, people who didn’t believe the “human” was real). The original sample is the paper’s; the expanded one is my sensitivity analysis.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="relief">
+      <div class="sn"><b>04</b><span class="meta">The new finding</span></div>
+      <h2 class="reveal">Does the relief survive overnight?</h2>
+      <p class="read reveal">Study 4 ran for a week, so it can answer two separate questions. Does chatting help <em>right now</em>? And is any of it still there <em>the next morning</em>?</p>
+
+      <div class="ab">
+        <div class="panel reveal" id="relA">
+          <span class="tag t-confirmed">A · Confirmed</span>
+          <h3>Right after chatting</h3>
+          <p class="note" style="margin-top:6px">Study 4, average across all seven days, 314 people.</p>
+          <div class="bars" aria-label="Loneliness before and after chatting">
+            <div class="b"><div class="bv">36.6</div><div class="bb" data-h="36.64"></div></div>
+            <div class="b after"><div class="bv">30.7</div><div class="bb" data-h="30.74"></div></div>
+          </div>
+          <div class="barlabels"><span>Before chat</span><span>After 15 min</span></div>
+          <div class="verdict" style="color:var(--good)"><i></i>Immediate drop of 5.9 points · t = 20.15 · p &lt; .001</div>
+        </div>
+        <div class="panel reveal" id="relB">
+          <span class="tag t-new">B · New analysis</span>
+          <h3>The next morning</h3>
+          <p class="note" style="margin-top:6px">Chatbot users’ pre-chat score vs people who never chatted.</p>
+          <div class="chart" id="cMini"></div>
+          <div class="verdict" style="color:var(--accent)"><i></i>No statistically detectable carry-over advantage</div>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:34px">
+        <div class="panel-head">
+          <div><h3 style="margin:0">The full week</h3><span class="note">Average loneliness per day with 95% confidence intervals. Hover or tap any point.</span></div>
+        </div>
+        <div class="btns" role="group" aria-label="Lines to show" id="lineBtns">
+          <button class="btn" data-line="after" aria-pressed="true"><span class="sw" style="background:var(--accent)"></span>After chatting</button>
+          <button class="btn" data-line="before" aria-pressed="true"><span class="sw" style="background:#fff;border:2px solid var(--ink)"></span>Before chatting</button>
+          <button class="btn" data-line="control" aria-pressed="true"><span class="sw" style="background:var(--grey)"></span>Control group</button>
+          <button class="btn" data-line="bands" aria-pressed="true">95% intervals</button>
+        </div>
+        <div class="chart" id="cWeek" style="margin-top:14px"><div class="tip"></div></div>
+        <div class="live" id="weekText" aria-live="polite"></div>
+        <p class="note">Chatbot group n = 314, control n = 362: everyone who completed all seven days. Scores are 0–100; higher means lonelier. Shaded bands are 95% confidence intervals for each daily average.</p>
+      </div>
+
+      <div class="read reveal">
+        <p>Across the week, the chatbot group’s pre-chat score fell 11.6 points and the control group’s fell 10.2. The difference isn’t statistically significant (p = 0.36). A mixed model, which accounts for each person being measured seven times, puts any carry-over at most about a third of a point per day (95% CI 0.04 to 0.66). That’s small next to the 5–9 point dip each chat gives.</p>
+        <p>Both groups improved over the week. That’s likely an effect of taking part, such as reflecting on feelings daily or getting used to the questions, rather than of the chatbot. And “not detectable” isn’t the same as “proven zero”: a small lasting effect could exist below what a week of data can show.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="trap">
+      <div class="sn"><b>05</b><span class="meta">Direct comparisons</span></div>
+      <h2 class="reveal">“Significant vs not significant” isn’t a comparison</h2>
+      <div class="read reveal">
+        <p>In Study 3, the chatbot’s drop in loneliness was statistically significant and YouTube’s wasn’t. It’s tempting to conclude the chatbot beats YouTube. But to compare two groups, you have to test the difference between them directly<button class="cite" data-ref="4">4</button>. Here are the three direct comparisons.</p>
+      </div>
+      <div class="results3 reveal">
+        <div><span class="vs">Chatbot vs doing nothing</span><div class="nums">−6.8 <small>vs</small> +4.9</div><span class="note">points of change · p &lt; .001</span>
+          <div class="res" style="color:var(--good)"><i></i>Statistically detectable difference</div><p>Sitting alone for 15 minutes made people lonelier; chatting made them less lonely.</p></div>
+        <div><span class="vs">Chatbot vs YouTube</span><div class="nums">−6.8 <small>vs</small> −3.1</div><span class="note">points of change · p = 0.12</span>
+          <div class="res" style="color:var(--accent)"><i></i>Not enough evidence to tell apart</div><p>The chatbot’s drop is bigger, but with groups this small the gap could be chance. Not proof they’re equal.</p></div>
+        <div><span class="vs">Chatbot vs a stranger</span><div class="nums">−6.8 <small>vs</small> −7.1</div><span class="note">points of change · p = 0.92</span>
+          <div class="res" style="color:var(--mute)"><i></i>No detectable difference</div><p>The averages are close. That’s consistent with the paper’s claim, though it doesn’t prove equivalence.</p></div>
+      </div>
+      <div class="panel reveal">
+        <div class="panel-head"><h3 style="margin:0">Explore: what would it take to tell chatbot and YouTube apart?</h3><span class="meta">Thought experiment</span></div>
+        <p class="explain" style="margin-top:0">Imagine rerunning Study 3 with bigger groups, with exactly the same averages and spread. Drag the slider to see how the uncertainty shrinks.</p>
+        <label class="meta" for="nSlider">Group size: <span id="nLabel">actual (54 and 37 people)</span></label>
+        <input type="range" id="nSlider" min="1" max="6" step="0.25" value="1">
+        <div class="chart" id="cP"></div>
+        <div class="pgrid">
+          <div><span class="meta">Difference</span><b>3.7 pts</b><span class="note">Chatbot drop minus YouTube drop</span></div>
+          <div><span class="meta">95% interval</span><b id="pCI">−1.0 to 8.4</b><span class="note">Differences compatible with the data</span></div>
+          <div><span class="meta">p-value</span><b id="pVal">0.12</b><span class="note" id="pNote">Not statistically significant</span></div>
+        </div>
+        <div class="live" id="pText"></div>
+        <p class="note">Illustration only: it assumes the averages and spread stay exactly as observed, which a real rerun wouldn’t guarantee. Uses a normal approximation.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="evidence">
+      <div class="sn"><b>06</b><span class="meta">What we know, and how well</span></div>
+      <h2 class="reveal">Four levels of evidence</h2>
+      <p class="read reveal">Not every claim on this page is equally solid. Here they are, sorted by where they come from and how much weight they can bear.</p>
+      <div class="ladder reveal">
+        <div><span class="tag t-paper">Established</span><h4>What the original paper showed</h4><ul>
+          <li>15 minutes with an AI companion reduces loneliness right afterwards.</li>
+          <li>The effect is similar in size to chatting with a person.</li>
+          <li>Feeling heard explains most of it.</li></ul></div>
+        <div><span class="tag t-confirmed">Confirmed</span><h4>What my reanalysis verified</h4><ul>
+          <li>Every headline number in Studies 3–6 reproduces to two decimals.</li>
+          <li>Study 3’s result holds with the 305 excluded people included.</li>
+          <li>Two minor discrepancies, neither affecting a conclusion.</li></ul></div>
+        <div><span class="tag t-new">Suggested</span><h4>What my additional analysis suggests</h4><ul>
+          <li>No statistically detectable carry-over from one day to the next.</li>
+          <li>Chatbot and YouTube can’t be distinguished in Study 3.</li>
+          <li>Both limited by sample size and a one-week window.</li></ul></div>
+        <div><span class="tag t-spec">Speculative</span><h4>What remains a hypothesis</h4><ul>
+          <li>Short-lived relief might encourage repeated use, which could relate to the MIT/OpenAI finding. Neither study tested this.</li>
+          <li>Whether effects build over months is unknown.</li></ul></div>
+      </div>
+      <div class="read reveal" style="margin-top:44px">
+        <h3>What it means</h3>
+        <p>For a bad evening, this evidence says a caring chatbot genuinely helps, about as much as talking to a stranger. Whether it builds anything that lasts is a different question, and in this study the answer is: not detectably. The bond isn’t the problem. The dose might be.</p>
         <p><b>Limits.</b> One research team’s data, from US adults recruited online. A week is short. I’m one person rerunning careful work by others, so any mistake here is mine, and the code is public so anyone can check it.</p>
-        <p>The authors shared everything, and that’s the only reason this was possible. More of science should work like that.</p>
       </div>
     </section>
 
-    <section id="run">
-      <div class="meta sn">07 — Check my work</div>
-      <div class="read">
-        <h2>Run it yourself</h2>
-        <p>Download the data from <a href="https://osf.io/hf9xe">osf.io/hf9xe</a> (Files → OSF Storage → Download as zip), unzip <code>code_and_data.zip</code> into <code>data/</code>, then:</p>
+    <section class="sec" id="guide">
+      <div class="sn"><b>07</b><span class="meta">Reading the numbers</span></div>
+      <h2 class="reveal">A short guide to the statistics</h2>
+      <p class="read reveal">Every statistical term on this page, in plain language, with an example from this study.</p>
+      <div class="gloss reveal">
+        <div id="g-score"><h4>Loneliness score (0–100)</h4><p>Participants rated statements like “I feel left out” and “I feel isolated from others” on a 0–100 scale, where higher means lonelier. Their score is the average of three or four such statements.</p><p class="eg">Most groups here started between 31 and 46.</p></div>
+        <div id="g-points"><h4>Points</h4><p>A change on that 0–100 scale. A drop of 6.8 points means the group’s average score went down by 6.8.</p><p class="eg">33.51 before a chat, 26.75 after: a drop of 6.8.</p></div>
+        <div id="g-p"><h4>p-value</h4><p>Assume there were truly no difference. The p-value is the probability of seeing a difference at least as large as the one observed, just from random variation, under the statistical model. A small p is evidence against “no difference”, not proof that an effect is real.</p><p class="eg">It doesn’t tell you how big an effect is. By convention, p &lt; .05 is called “statistically significant”. p = 0.12 means the data are compatible with no difference, and also with a sizeable one.</p></div>
+        <div id="g-ci"><h4>95% confidence interval</h4><p>A range produced by a procedure that, if the study were repeated many times, would contain the true value in about 95% of repetitions. In practice: the range of values that fit the data reasonably well.</p><p class="eg">An interval of −1.0 to 8.4 points includes 0, so “no difference” can’t be ruled out.</p></div>
+        <div id="g-n"><h4>n</h4><p>The number of people in a group. Larger groups give more precise averages.</p><p class="eg">n = 54 people chatted with the AI companion in Study 3.</p></div>
+        <div id="g-d"><h4>Effect size (d)</h4><p>How big a change is relative to how much people normally vary. Rough guide: 0.2 small, 0.5 medium, 0.8 large.</p><p class="eg">d = 0.25 for one chat: a small effect.</p></div>
+        <div id="g-t"><h4>t statistic</h4><p>The size of a difference divided by its uncertainty. A larger t means the difference stands out more clearly from the noise. It’s used to calculate p.</p><p class="eg">t = 20.15 in Study 4 is large partly because 314 people were each measured on seven days.</p></div>
+        <div id="g-mixed"><h4>Mixed model</h4><p>A regression that accounts for the same person being measured repeatedly, so seven ratings from one person aren’t treated as seven independent people.</p><p class="eg">Used here to estimate carry-over across the week.</p></div>
+        <div id="g-repro"><h4>Reproduced</h4><p>Same data, independently written code, same results. It checks the analysis, not the experiment’s design or whether it would replicate with new participants.</p><p class="eg">33.51 → 26.75 in the paper; 33.51 → 26.75 here.</p></div>
+        <div id="g-excl"><h4>Exclusions and sensitivity analysis</h4><p>Exclusions are rules, usually set in advance, that remove participants who didn’t follow the task. A sensitivity analysis reruns the numbers under different choices to see if results hold.</p><p class="eg">Study 3 removed 305 of 601; putting them back doesn’t change the result.</p></div>
       </div>
-<pre><code>git clone https://github.com/abhiramiramadas/parasocial-repro
+    </section>
+
+    <section class="sec" id="run">
+      <div class="cols">
+        <div class="reveal">
+          <div class="sn"><b>↗</b><span class="meta">Check my work</span></div>
+          <h3>Run it yourself</h3>
+          <p class="explain">Download the data from <a href="https://osf.io/hf9xe">osf.io/hf9xe</a> (Files → OSF Storage → Download as zip), unzip <code>code_and_data.zip</code> into <code>data/</code>, then:</p>
+          <div class="code"><button class="copy" id="copyBtn">Copy</button>
+<pre><code id="cmds">git clone https://github.com/abhiramiramadas/parasocial-repro
 cd parasocial-repro
 pip install -r requirements.txt
-python -m repro.run_all     # results/ and figures/, about 30 seconds
-python -m pytest -q          # checks every number against the paper</code></pre>
-      <div class="read">
-        <p>Every number on this page is in <a href="https://github.com/abhiramiramadas/parasocial-repro/blob/main/results/REPORT.md">results/REPORT.md</a>, next to the paper’s.</p>
+python -m repro.run_all
+python -m pytest -q</code></pre></div>
+          <div class="cta">
+            <a class="primary" href="findings.pdf" download>Download one-page findings (PDF)</a>
+            <a href="https://github.com/abhiramiramadas/parasocial-repro">Code on GitHub</a>
+            <a href="https://github.com/abhiramiramadas/parasocial-repro/issues/new?title=Challenge%3A%20">Report an error or challenge a claim</a>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="sn"><b>◎</b><span class="meta">About</span></div>
+          <h3>Who did this, and why</h3>
+          <p class="explain">I’m Abhirami Ramadas, an IT graduate in Trivandrum who works in SAP and keeps a research notebook on the side. This started with one question in that notebook: why do we feel close to people who don’t know we exist? It led me to AI companions, then to checking this study myself. It’s part of <a href="https://abhiramiramadas.github.io/observatory/">The Observatory</a>, where I investigate one research claim at a time and label every finding by how sure I am.</p>
+          <h3 style="margin-top:30px">Version history</h3>
+          <div class="tbl"><table>
+            <tr><th>Date</th><th>Change</th></tr>
+            <tr><td class="n">13 Dec 2026</td><td>Redesign: interactive charts with confidence intervals, method walkthrough, discrepancies, evidence levels, corrected statistical definitions.</td></tr>
+            <tr><td class="n">13 Dec 2026</td><td>Added plain-language explanations of every number.</td></tr>
+            <tr><td class="n">12 Dec 2026</td><td>First version: reproduction of Studies 3–6 and the carry-over analysis.</td></tr>
+          </table></div>
+        </div>
       </div>
     </section>
 
-    <section id="refs">
-      <div class="meta sn">Sources</div>
+    <section class="sec" id="refs">
+      <div class="sn"><b>§</b><span class="meta">Sources</span></div>
       <ol class="refs read">
-        <li>De Freitas, J., Uğuralp, A. K., Uğuralp, Z. O., & Puntoni, S. (2024). <a href="https://arxiv.org/abs/2407.19096">AI Companions Reduce Loneliness</a>. Harvard Business School Working Paper 24-078. Later published in the <em>Journal of Consumer Research</em> (2025). Data and code: <a href="https://osf.io/hf9xe">osf.io/hf9xe</a>.</li>
-        <li>Fang, C. M., et al. (2025). <a href="https://arxiv.org/abs/2503.17473">How AI and human behaviors shape psychosocial effects of extended chatbot use: a longitudinal randomized controlled study</a>.</li>
+        <li>De Freitas, J., Uğuralp, A. K., Uğuralp, Z. O., & Puntoni, S. (2024). <a href="https://arxiv.org/abs/2407.19096">AI Companions Reduce Loneliness</a>. Harvard Business School Working Paper 24-078. Published in the <em>Journal of Consumer Research</em> (2025). Data and code: <a href="https://osf.io/hf9xe">osf.io/hf9xe</a>.</li>
+        <li>Fang, C. M., et al. (2025). <a href="https://arxiv.org/abs/2503.17473">How AI and human behaviors shape psychosocial effects of extended chatbot use: a longitudinal randomized controlled study</a>. MIT Media Lab and OpenAI.</li>
         <li>Tukachinsky, R., Walter, N., & Saucier, C. J. (2020). <a href="https://doi.org/10.1093/joc/jqaa034">Antecedents and effects of parasocial relationships: a meta-analysis</a>. <em>Journal of Communication</em>, 70(6).</li>
+        <li>Gelman, A., & Stern, H. (2006). <a href="https://doi.org/10.1198/000313006X152649">The difference between “significant” and “not significant” is not itself statistically significant</a>. <em>The American Statistician</em>, 60(4).</li>
       </ol>
-      <p class="read" style="font-size:16.5px;color:var(--ink-2)">Study numbers follow the 2024 working paper. All data and the original analysis belong to the authors; the reanalysis code is MIT-licensed.</p>
+      <p class="note read">Study numbers follow the 2024 working paper. All data and the original analysis belong to the authors. Reanalysis code: MIT licence.</p>
     </section>
   </div>
 </main>
 
 <footer>
   <div class="wrap meta">
-    <span>Abhirami Ramadas · 2026</span>
-    <span><a href="https://abhiramiramadas.github.io/observatory/investigations/intimacy-at-a-distance/">Investigation 004: Intimacy at a distance</a></span>
+    <span>The Observatory · Investigation 004 · Abhirami Ramadas, 2026</span>
+    <span><a href="https://abhiramiramadas.github.io/observatory/investigations/intimacy-at-a-distance/">Read the full investigation →</a></span>
   </div>
 </footer>
 
+<div class="pop" id="pop" role="tooltip"></div>
+
 <script>
-const S4 = [
-  {day:1,before:44.42,after:35.66,control:43.5,p:0.703},{day:2,before:39.4,after:32.94,control:37.13,p:0.337},
-  {day:3,before:36.86,after:31.81,control:34.99,p:0.415},{day:4,before:35.74,after:30.52,control:35.85,p:0.962},
-  {day:5,before:33.83,after:28.94,control:33.12,p:0.757},{day:6,before:33.42,after:27.94,control:33.5,p:0.972},
-  {day:7,before:32.85,after:27.36,control:33.27,p:0.855}];
-const S3 = [
-  {k:"AI companion",pre:33.51,post:26.75,n:54},{k:"AI posing as human",pre:42.7,post:32.83,n:32},
-  {k:"Talking to a stranger",pre:38.4,post:31.29,n:46},{k:"YouTube",pre:31.89,post:28.82,n:37},
-  {k:"Doing nothing",pre:41.19,post:46.1,n:58}];
-const C = {after:"#c2410c", before:"#1d1d1b", control:"#9a958c", grid:"#ece6d8", mute:"#7d786d"};
+const WEEK = [
+  {day:1,before:[44.42,40.88,47.95,314,31.9],after:[35.66,32.41,38.92,314,29.3],control:[43.5,40.34,46.66,362,30.6],drop:8.76},
+  {day:2,before:[39.4,35.92,42.87,314,31.3],after:[32.94,29.65,36.24,314,29.7],control:[37.13,34.03,40.22,362,30.0],drop:6.45},
+  {day:3,before:[36.86,33.52,40.21,314,30.1],after:[31.81,28.54,35.08,314,29.4],control:[34.99,31.93,38.04,362,29.5],drop:5.05},
+  {day:4,before:[35.74,32.43,39.05,314,29.8],after:[30.52,27.31,33.73,314,28.9],control:[35.85,32.72,38.98,362,30.3],drop:5.22},
+  {day:5,before:[33.83,30.52,37.14,314,29.8],after:[28.94,25.76,32.11,314,28.6],control:[33.12,30.05,36.19,362,29.7],drop:4.89},
+  {day:6,before:[33.42,30.13,36.7,314,29.5],after:[27.94,24.82,31.07,314,28.1],control:[33.5,30.41,36.59,362,29.9],drop:5.47},
+  {day:7,before:[32.85,29.57,36.13,314,29.5],after:[27.36,24.24,30.48,314,28.1],control:[33.27,30.17,36.36,362,29.9],drop:5.49}];
+const PBC = [0.703,0.337,0.415,0.962,0.757,0.972,0.855];
+const EXCL = {
+  orig: [["AI companion",33.51,26.75,54,"< .001"],["AI posing as human",42.7,32.83,32,"= .008"],["Talking to a stranger",38.4,31.29,46,"= .017"],["YouTube",31.89,28.82,37,"= .064"],["Doing nothing",41.19,46.1,58,"= .006"]],
+  all:  [["AI companion",36.56,29.86,105,"< .001"],["AI posing as human",36.93,27.02,65,"< .001"],["Talking to a stranger",39.36,32.93,104,"= .002"],["YouTube",32.14,29.63,63,"= .059"],["Doing nothing",37.67,41.73,109,"= .015"]]};
+const STUDIES = {
+  3: {title:"One 15-minute chat with an AI companion", left:["33.51 → 26.75","Loneliness before → after, n = 54, t = 3.85, d = 0.25"], right:["33.51 → 26.75","Same: n = 54, t = 3.85, d = 0.25"], ok:true,
+      explain:"People rated their loneliness, chatted with an AI companion for 15 minutes, then rated it again. Their average score fell by 6.8 points. My code reproduces the sample size, both averages and the test statistic exactly."},
+  4: {title:"Seven days, one chat per day", left:["36.64 → 30.74","Before → after, averaged over 7 days, t = 20.15"], right:["36.64 → 30.74","Same: t = 20.15, 314 people × 7 days"], ok:true,
+      explain:"The same people chatted every day for a week. Averaged across days, each chat lowered loneliness by 5.9 points. Reproduced exactly. My additional analysis of this study is in section 04."},
+  5: {title:"Why it works: feeling heard vs performance", left:["−6.08","Effect via ‘feeling heard’, companion vs AI assistant"], right:["−6.08 [−8.6, −3.8]","Same, with a 95% bootstrap interval"], ok:"warn",
+      explain:"The AI companion cut loneliness by 8.7 points, a plain AI assistant by 2.1. About 6 points of that gap runs through people feeling heard. Reproduced exactly, with one labelling discrepancy in the ‘performance’ path, described below."},
+  6: {title:"Loneliness measured only after chatting", left:["25.62 vs 36.91","AI companion vs basic bot, d = 0.40"], right:["25.62 vs 36.91","Same: n = 356 vs 357, d = 0.40"], ok:true,
+      explain:"Asking about loneliness twice could influence answers, so this study asked only once, after the chat. People who used the companion scored 11.3 points lower than people who used a basic bot. Reproduced exactly."}};
+const REFS = {
+  1: 'De Freitas et al. (2024/2025). <em>AI Companions Reduce Loneliness</em>. Harvard Business School; <em>Journal of Consumer Research</em>. <a href="https://arxiv.org/abs/2407.19096">arXiv</a> · <a href="https://osf.io/hf9xe">data</a>',
+  2: 'Fang et al. (2025). A four-week randomised trial of chatbot use with 981 participants, by MIT Media Lab and OpenAI. <a href="https://arxiv.org/abs/2503.17473">arXiv 2503.17473</a>',
+  4: 'Gelman & Stern (2006). The difference between “significant” and “not significant” is not itself statistically significant. <a href="https://doi.org/10.1198/000313006X152649">The American Statistician</a>'};
+
 const NS = "http://www.w3.org/2000/svg";
 const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
-
-function tip(box, html, x, y) {
-  const t = box.querySelector(".tip"); t.innerHTML = html; t.style.opacity = 1;
-  const w = box.clientWidth; t.style.left = Math.min(Math.max(x - 70, 0), w - 180) + "px"; t.style.top = (y - 64) + "px";
+const C = {after:"#c2410c", before:"#121212", control:"#8f8a80", grid:"#ebe7de", mute:"#75716a", band:{after:"rgba(194,65,12,.13)", before:"rgba(18,18,18,.08)", control:"rgba(143,138,128,.18)"}};
+const isSm = w => w < 600;
+function tipAt(box, html, x, y) {
+  const t = box.querySelector(".tip"); if (!t) return; t.innerHTML = html; t.style.opacity = 1;
+  const w = box.clientWidth, tw = t.offsetWidth;
+  t.style.left = Math.min(Math.max(x - tw / 2, 0), w - tw) + "px"; t.style.top = Math.max(y - t.offsetHeight - 14, 0) + "px";
 }
-const hide = box => box.querySelector(".tip").style.opacity = 0;
+const hide = box => { const t = box.querySelector(".tip"); if (t) t.style.opacity = 0; };
+function hit(c, box, html, x, y) {
+  c.style.cursor = "pointer";
+  c.addEventListener("mouseenter", () => tipAt(box, html, x, y));
+  c.addEventListener("mouseleave", () => hide(box));
+  c.addEventListener("click", e => { e.stopPropagation(); tipAt(box, html, x, y); });
+}
+document.addEventListener("click", () => document.querySelectorAll(".chart").forEach(hide));
 
-const show = {after:true, before:true, control:true};
-function draw4() {
-  const box = document.getElementById("c4"); box.querySelectorAll("svg").forEach(s => s.remove());
-  const W = box.clientWidth, sm = W < 560, H = Math.max(300, Math.min(420, W * .55)), m = {l:sm ? 44 : 62, r:sm ? 16 : 28, t:22, b:34};
-  const svg = el("svg", {width:W, height:H, viewBox:`0 0 ${W} ${H}`}, box);
-  const x = d => m.l + (d - .55) / 6.9 * (W - m.l - m.r), y = v => m.t + (46 - v) / (46 - 25) * (H - m.t - m.b);
-  for (let v = 25; v <= 45; v += 5) {
-    el("line", {x1:m.l, x2:W - m.r, y1:y(v), y2:y(v), stroke:C.grid}, svg);
-    el("text", {x:m.l - 8, y:y(v) + 4, "text-anchor":"end", "font-size":11, fill:C.mute}, svg).textContent = v;
+const prog = document.getElementById("progress"), toc = [...document.querySelectorAll("#toc a")];
+addEventListener("scroll", () => { const h = document.documentElement; prog.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%"; }, {passive: true});
+const secObs = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  toc.forEach(a => { const on = a.getAttribute("href") === "#" + e.target.id; a.classList.toggle("on", on); if (on) a.scrollIntoView({block: "nearest", inline: "center"}); });
+}), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll("section.sec").forEach(s => secObs.observe(s));
+const rev = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rev.unobserve(e.target); } }), {threshold: .1});
+document.querySelectorAll(".reveal").forEach(r => rev.observe(r));
+setTimeout(() => document.querySelectorAll("[data-count]").forEach(b => {
+  const [a, z] = b.dataset.count.split("|").map(Number), txt = b.textContent, t0 = performance.now();
+  const tick = t => { const k = Math.min((t - t0) / 900, 1), e = 1 - Math.pow(1 - k, 3);
+    b.textContent = a < 0 ? `−${Math.round(-a * e)} to −${Math.round(-z * e)}` : `${Math.round(a * e)} / ${Math.round(z * e)}`;
+    if (k < 1) requestAnimationFrame(tick); else b.textContent = txt; };
+  requestAnimationFrame(tick);
+}), 1500);
+
+const pop = document.getElementById("pop");
+function showPop(btn, html) {
+  pop.innerHTML = html; pop.style.display = "block";
+  const r = btn.getBoundingClientRect(), pw = pop.offsetWidth;
+  pop.style.left = Math.min(Math.max(r.left + scrollX - pw / 2, 10), document.documentElement.clientWidth - pw - 10) + "px";
+  pop.style.top = (r.bottom + scrollY + 10) + "px";
+}
+document.querySelectorAll(".cite").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); showPop(b, REFS[b.dataset.ref]); }));
+document.addEventListener("click", e => { if (!pop.contains(e.target)) pop.style.display = "none"; });
+
+document.getElementById("copyBtn").addEventListener("click", async e => {
+  try { await navigator.clipboard.writeText(document.getElementById("cmds").textContent); e.target.textContent = "Copied"; }
+  catch { e.target.textContent = "Select and copy"; }
+  setTimeout(() => e.target.textContent = "Copy", 1600);
+});
+
+function renderStudy(s) {
+  const d = STUDIES[s];
+  document.getElementById("studyView").innerHTML = `
+    <h3 style="margin:24px 0 0">${d.title}</h3>
+    <div class="compare">
+      <div><span class="meta">Published paper</span><div class="val">${d.left[0]}</div><div class="sm">${d.left[1]}</div></div>
+      <div><span class="meta">My reproduction</span><div class="val">${d.right[0]}</div><div class="sm">${d.right[1]}</div></div>
+    </div>
+    <div class="match ${d.ok === "warn" ? "warn" : ""}">${d.ok === "warn" ? "✓ Main result reproduced · one labelling discrepancy (see below)" : "✓ Reproduced exactly"}</div>
+    <p class="explain">${d.explain}</p>`;
+}
+document.querySelectorAll("#studyTabs [data-s]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#studyTabs [data-s]").forEach(x => x.setAttribute("aria-selected", x === b)); renderStudy(b.dataset.s);
+}));
+renderStudy(3);
+
+let exclAll = false;
+function drawExcl() {
+  const box = document.getElementById("cExcl"); box.querySelectorAll("svg").forEach(s => s.remove());
+  const W = box.clientWidth, sm = isSm(W), rows = exclAll ? EXCL.all : EXCL.orig, row = sm ? 62 : 50;
+  const m = {l: sm ? 6 : 190, r: sm ? 8 : 170, t: 6, b: 30}, H = m.t + m.b + row * rows.length;
+  const svg = el("svg", {width: W, height: H, viewBox: `0 0 ${W} ${H}`}, box);
+  const x = v => m.l + (v - 20) / 30 * (W - m.l - m.r);
+  for (let v = 20; v <= 50; v += 5) {
+    el("line", {x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, stroke: C.grid}, svg);
+    el("text", {x: x(v), y: H - 10, "text-anchor": "middle", "font-size": 11, fill: C.mute}, svg).textContent = v;
   }
-  S4.forEach(r => { el("text", {x:x(r.day), y:H - 10, "text-anchor":"middle", "font-size":11, fill:C.mute}, svg).textContent = (sm ? "D" : "Day ") + r.day; });
-  if (!sm) {
-    const ty = (m.t + H - m.b) / 2;
-    el("text", {x:14, y:ty, transform:`rotate(-90 14 ${ty})`, "text-anchor":"middle", "font-size":11, fill:C.mute}, svg).textContent = "Loneliness (0–100)";
-  }
-  el("text", {x:m.l + 6, y:m.t - 8, "font-size":10.5, fill:C.mute}, svg).textContent = "↑ lonelier";
-  el("text", {x:m.l + 6, y:H - m.b - 6, "font-size":10.5, fill:C.mute}, svg).textContent = "↓ less lonely";
-  if (show.after && show.before) S4.forEach(r => {
-    el("line", {x1:x(r.day), x2:x(r.day), y1:y(r.before) + 6, y2:y(r.after) - 6, stroke:C.after, "stroke-opacity":.35, "stroke-width":2}, svg);
-    const mid = (y(r.before) + y(r.after)) / 2, right = r.day < 7;
-    if (!sm) el("text", {x:x(r.day) + (right ? 7 : -7), y:mid + 4, "text-anchor":right ? "start" : "end", "font-size":sm ? 9.5 : 11, "font-weight":500, fill:C.after}, svg).textContent = "−" + (r.before - r.after).toFixed(1);
+  rows.forEach(r => {
+    const [k, pre, post, n, p] = r, i = rows.indexOf(r), yy = m.t + row * i + row / 2 + (sm ? 9 : 0);
+    const col = k === "AI companion" ? C.after : (k === "YouTube" || k === "Doing nothing") ? C.control : C.before, ch = post - pre;
+    if (sm) el("text", {x: m.l, y: yy - 15, "font-size": 11.5, fill: "#121212"}, svg).textContent = `${k} · n=${n} · ${ch > 0 ? "+" : "−"}${Math.abs(ch).toFixed(1)}`;
+    else {
+      el("text", {x: m.l - 16, y: yy + 4, "text-anchor": "end", "font-size": 12.5, fill: "#121212"}, svg).textContent = k;
+      el("text", {x: W - m.r + 18, y: yy + 4, "font-size": 11.5, fill: col}, svg).textContent = `${ch > 0 ? "+" : "−"}${Math.abs(ch).toFixed(1)} · n=${n} · p ${p}`;
+    }
+    el("line", {x1: x(pre), x2: x(post), y1: yy, y2: yy, stroke: col, "stroke-width": 3}, svg);
+    el("circle", {cx: x(pre), cy: yy, r: 6.5, fill: "#fff", stroke: col, "stroke-width": 2.5}, svg);
+    const d = el("circle", {cx: x(post), cy: yy, r: 6.5, fill: col}, svg);
+    hit(d, box, `<b>${k}</b><br>Before: ${pre} · After: ${post}<br>Change: ${ch > 0 ? "+" : ""}${ch.toFixed(1)} points<br>n = ${n} · p ${p}`, x(post), yy);
   });
-  const names = {after:"After chatting", before:"Before chatting", control:"Control (no chatbot)"};
-  ["control", "before", "after"].filter(k => show[k]).forEach(k => {
-    el("path", {d:S4.map((r, i) => (i ? "L" : "M") + x(r.day) + " " + y(r[k])).join(" "), fill:"none", stroke:C[k], "stroke-width":2.6, "stroke-linejoin":"round"}, svg);
-    const last = S4[6]; if (false) el("text", {x:x(7) - 4, y:y(last[k]) + (k === "after" ? 18 : k === "control" ? -10 : 18), "text-anchor":"end", "font-size":10.5, fill:C[k]}, svg).textContent = names[k];
-    S4.forEach(r => {
-      const c = el("circle", {cx:x(r.day), cy:y(r[k]), r:5, fill:k === "before" ? "#fff" : C[k], stroke:C[k], "stroke-width":2.4, style:"cursor:pointer"}, svg);
-      const html = `Day ${r.day}<br>Before chat: ${r.before}<br>After chat: ${r.after}<br>Control: ${r.control}<br>Before vs control: p = ${r.p}`;
-      c.addEventListener("mouseenter", () => tip(box, html, x(r.day), y(r[k])));
-      c.addEventListener("mouseleave", () => hide(box));
-      if (!sm && k !== "control") el("text", {x:x(r.day), y:y(r[k]) + (k === "before" ? -11 : 19), "text-anchor":"middle", "font-size":10.5, fill:C[k]}, svg).textContent = r[k].toFixed(1);
+  document.getElementById("exclLabel").textContent = exclAll ? "Everyone included: 446 people in these groups" : "Paper’s exclusions: 227 people in these groups";
+  document.getElementById("exclText").innerHTML = exclAll
+    ? "<b>Sensitivity analysis, everyone included.</b> The AI companion still lowers loneliness, now by 6.7 points across 105 people (p &lt; .001). The overall pattern is unchanged: clear drops for the AI and for talking to a person, a smaller one for YouTube, and a rise for doing nothing. <b>The main result doesn’t depend on the exclusions.</b>"
+    : "<b>The paper’s sample.</b> With the original exclusions, the AI companion lowered loneliness by 6.8 points (n = 54). Switch the toggle to add back everyone who failed the comprehension check.";
+}
+document.getElementById("exclToggle").addEventListener("change", e => { exclAll = e.target.checked; drawExcl(); });
+
+const barObs = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.querySelectorAll(".bb").forEach(b => b.style.height = (b.dataset.h / 50 * 100) + "%"); barObs.unobserve(e.target);
+}), {threshold: .4});
+barObs.observe(document.getElementById("relA"));
+
+function drawMini() {
+  const box = document.getElementById("cMini"); box.querySelectorAll("svg").forEach(s => s.remove());
+  const W = box.clientWidth, H = 230, m = {l: 30, r: 10, t: 26, b: 26};
+  const svg = el("svg", {width: W, height: H, viewBox: `0 0 ${W} ${H}`}, box);
+  const x = d => m.l + (d - .6) / 6.8 * (W - m.l - m.r), y = v => m.t + (48 - v) / 20 * (H - m.t - m.b);
+  [30, 35, 40, 45].forEach(v => { el("line", {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: C.grid}, svg); el("text", {x: m.l - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 10, fill: C.mute}, svg).textContent = v; });
+  ["control", "before"].forEach(k => {
+    const up = WEEK.map(r => [x(r.day), y(r[k][2])]), dn = WEEK.map(r => [x(r.day), y(r[k][1])]).reverse();
+    el("path", {d: "M" + up.concat(dn).map(p => p.join(" ")).join(" L") + " Z", fill: C.band[k]}, svg);
+  });
+  ["control", "before"].forEach(k => {
+    el("path", {d: WEEK.map((r, i) => (i ? "L" : "M") + x(r.day) + " " + y(r[k][0])).join(" "), fill: "none", stroke: C[k], "stroke-width": 2.4}, svg);
+    WEEK.forEach(r => el("circle", {cx: x(r.day), cy: y(r[k][0]), r: 3.6, fill: k === "before" ? "#fff" : C[k], stroke: C[k], "stroke-width": 2}, svg));
+  });
+  el("text", {x: x(1) + 10, y: y(WEEK[0].before[0]) - 10, "font-size": 11, fill: C.before}, svg).textContent = "Chatbot users, before chatting";
+  el("text", {x: x(2.2), y: y(WEEK[1].control[0]) + 24, "font-size": 11, fill: C.control}, svg).textContent = "Never chatted";
+  WEEK.forEach(r => el("text", {x: x(r.day), y: H - 8, "text-anchor": "middle", "font-size": 10, fill: C.mute}, svg).textContent = "D" + r.day);
+}
+
+const show = {after: true, before: true, control: true, bands: true};
+const NAMES = {after: "After chatting", before: "Before chatting", control: "Control group"};
+function drawWeek() {
+  const box = document.getElementById("cWeek"); box.querySelectorAll("svg").forEach(s => s.remove());
+  const W = box.clientWidth, sm = isSm(W), H = sm ? 320 : Math.min(460, Math.max(340, W * .46));
+  const m = {l: sm ? 34 : 64, r: sm ? 12 : 128, t: 28, b: 38};
+  const svg = el("svg", {width: W, height: H, viewBox: `0 0 ${W} ${H}`}, box);
+  const x = d => m.l + (d - .6) / 6.8 * (W - m.l - m.r), y = v => m.t + (50 - v) / 28 * (H - m.t - m.b);
+  for (let v = 25; v <= 50; v += 5) {
+    el("line", {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: C.grid}, svg);
+    el("text", {x: m.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: C.mute}, svg).textContent = v;
+  }
+  if (!sm) { const ty = (m.t + H - m.b) / 2; el("text", {x: 16, y: ty, transform: `rotate(-90 16 ${ty})`, "text-anchor": "middle", "font-size": 11, fill: C.mute}, svg).textContent = "Loneliness score (0–100)"; }
+  el("text", {x: m.l + 4, y: m.t - 12, "font-size": 10.5, fill: C.mute}, svg).textContent = "↑ lonelier";
+  el("text", {x: m.l + 4, y: H - m.b - 6, "font-size": 10.5, fill: C.mute}, svg).textContent = "↓ less lonely";
+  WEEK.forEach(r => el("text", {x: x(r.day), y: H - 12, "text-anchor": "middle", "font-size": 11, fill: C.mute}, svg).textContent = (sm ? "D" : "Day ") + r.day);
+  const keys = ["control", "before", "after"].filter(k => show[k]);
+  if (show.bands) keys.forEach(k => {
+    const up = WEEK.map(r => [x(r.day), y(r[k][2])]), dn = WEEK.map(r => [x(r.day), y(r[k][1])]).reverse();
+    el("path", {d: "M" + up.concat(dn).map(p => p.join(" ")).join(" L") + " Z", fill: C.band[k]}, svg);
+  });
+  if (show.after && show.before) WEEK.forEach(r => {
+    el("line", {x1: x(r.day), x2: x(r.day), y1: y(r.before[0]) + 6, y2: y(r.after[0]) - 6, stroke: C.after, "stroke-opacity": .45, "stroke-width": 1.5, "stroke-dasharray": "3 3"}, svg);
+    if (!sm) el("text", {x: x(r.day) + 7, y: (y(r.before[0]) + y(r.after[0])) / 2 + 4, "font-size": 10.5, "font-weight": 500, fill: C.after}, svg).textContent = "−" + r.drop.toFixed(1);
+  });
+  keys.forEach(k => {
+    el("path", {d: WEEK.map((r, i) => (i ? "L" : "M") + x(r.day) + " " + y(r[k][0])).join(" "), fill: "none", stroke: C[k], "stroke-width": 2.6, "stroke-linejoin": "round"}, svg);
+    if (!sm) { const L = WEEK[6][k][0]; el("text", {x: x(7) + 14, y: y(L) + (k === "control" ? -6 : k === "before" ? 10 : 4), "font-size": 11.5, fill: C[k], "font-weight": 500}, svg).textContent = NAMES[k]; }
+    WEEK.forEach((r, i) => {
+      const [mean, lo, hi, n, sd] = r[k];
+      const c = el("circle", {cx: x(r.day), cy: y(mean), r: sm ? 4.5 : 5.5, fill: k === "before" ? "#fff" : C[k], stroke: C[k], "stroke-width": 2.4}, svg);
+      let html = `<b>Day ${r.day} · ${NAMES[k]}</b><br>Mean: ${mean.toFixed(1)}<br>95% CI: ${lo.toFixed(1)} to ${hi.toFixed(1)}<br>SD ${sd} · n = ${n}`;
+      if (k === "before") html += `<br>vs control: p = ${PBC[i]}`;
+      if (k === "after") html += `<br>Drop during this chat: −${r.drop.toFixed(1)}`;
+      hit(c, box, html, x(r.day), y(mean));
     });
   });
+  const s = (show.after ? "A" : "") + (show.before ? "B" : "") + (show.control ? "C" : "");
+  const msg = {
+    ABC: "<b>All three lines.</b> The gap between black and orange is the <b>immediate relief</b> from each chat, about 5–9 points. Now compare black with grey: the chatbot group’s <b>starting</b> score sits on the control group’s every day, and their intervals overlap almost completely. That’s why no carry-over is detectable.",
+    AB: "<b>Before vs after.</b> Every day, 15 minutes of chatting lowers loneliness: 8.8 points on day 1 and around 5 points later in the week. This is the immediate relief the paper reports, and it reproduces exactly.",
+    BC: "<b>The key comparison.</b> The black line (chatbot users, before chatting) and the grey line (never chatted) stay close all week, with overlapping 95% intervals. A lasting benefit would make black drift below grey. It doesn’t, detectably.",
+    AC: "<b>After chatting vs never chatting.</b> Right after a chat, users are less lonely than the control group on most days. But that mixes in the immediate relief; the fair test of lasting benefit is <b>before</b> chatting vs control.",
+    A: "<b>After chatting only.</b> Loneliness right after each day’s chat, falling from 35.7 to 27.4 across the week.",
+    B: "<b>Before chatting only.</b> The chatbot group’s loneliness at the start of each day, falling from 44.4 to 32.9. Is that the chatbot? Turn on the control group to check.",
+    C: "<b>Control only.</b> People who never chatted still became less lonely over the week, from 43.5 to 33.3. Taking part in the study seems to have this effect on its own.",
+    "": "Turn on a line to start exploring."};
+  document.getElementById("weekText").innerHTML = msg[s];
 }
-document.querySelectorAll("[data-line]").forEach(b => b.addEventListener("click", () => {
-  show[b.dataset.line] = !show[b.dataset.line]; b.setAttribute("aria-pressed", show[b.dataset.line]); draw4();
+document.querySelectorAll("#lineBtns [data-line]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.line; show[k] = !show[k]; b.setAttribute("aria-pressed", show[k]); drawWeek();
 }));
 
-function draw3() {
-  const box = document.getElementById("c3"); box.querySelectorAll("svg").forEach(s => s.remove());
-  const W = box.clientWidth, sm = W < 560, row = sm ? 62 : 46, m = {l:sm ? 8 : 170, r:sm ? 96 : 110, t:sm ? 4 : 8, b:30}, H = m.t + m.b + row * S3.length;
-  const svg = el("svg", {width:W, height:H, viewBox:`0 0 ${W} ${H}`}, box);
-  const x = v => m.l + (v - 20) / (50 - 20) * (W - m.l - m.r);
-  for (let v = 20; v <= 50; v += 10) {
-    el("line", {x1:x(v), x2:x(v), y1:m.t, y2:H - m.b, stroke:C.grid}, svg);
-    el("text", {x:x(v), y:H - 10, "text-anchor":"middle", "font-size":11, fill:C.mute}, svg).textContent = v;
-  }
-  S3.forEach((r, i) => {
-    const yy = m.t + row * i + row / 2 + (sm ? 8 : 0), col = r.k === "AI companion" ? C.after : (r.k === "YouTube" || r.k === "Doing nothing") ? C.control : C.before;
-    if (sm) el("text", {x:m.l, y:yy - 14, "font-size":11.5, fill:"#1d1d1b"}, svg).textContent = r.k;
-    else el("text", {x:m.l - 14, y:yy + 4, "text-anchor":"end", "font-size":12, fill:"#1d1d1b"}, svg).textContent = r.k;
-    el("line", {x1:x(r.pre), x2:x(r.post), y1:yy, y2:yy, stroke:col, "stroke-width":3}, svg);
-    el("circle", {cx:x(r.pre), cy:yy, r:6, fill:"#fff", stroke:col, "stroke-width":2.4}, svg);
-    const dot = el("circle", {cx:x(r.post), cy:yy, r:6, fill:col, style:"cursor:pointer"}, svg);
-    const ch = (r.post - r.pre).toFixed(1);
-    el("text", {x:x(Math.max(r.pre, r.post)) + 12, y:yy + 4, "font-size":11.5, fill:col}, svg).textContent = (ch > 0 ? "+" : "") + ch + "  n=" + r.n;
-    dot.addEventListener("mouseenter", () => tip(box, `${r.k}<br>Before: ${r.pre}<br>After: ${r.post}<br>n = ${r.n}`, x(r.post), yy));
-    dot.addEventListener("mouseleave", () => hide(box));
-  });
+const DIFF = 3.7, SE0 = 2.38;
+const Phi = z => { const t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989423 * Math.exp(-z * z / 2);
+  const p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+function drawP() {
+  const k = +document.getElementById("nSlider").value, se = SE0 / Math.sqrt(k), lo = DIFF - 1.96 * se, hi = DIFF + 1.96 * se;
+  const p = 2 * (1 - Phi(DIFF / se));
+  document.getElementById("nLabel").textContent = k === 1 ? "actual (54 and 37 people)" : `×${k} (${Math.round(54 * k)} and ${Math.round(37 * k)} people)`;
+  document.getElementById("pCI").textContent = `${lo.toFixed(1)} to ${hi.toFixed(1)}`.replace(/-/g, "−");
+  document.getElementById("pVal").textContent = p < .001 ? "< .001" : p.toFixed(p < .01 ? 3 : 2);
+  document.getElementById("pNote").textContent = p < .05 ? "Statistically significant" : "Not statistically significant";
+  document.getElementById("pText").innerHTML = lo <= 0
+    ? `<b>The interval includes 0.</b> With these group sizes, a true difference of zero is compatible with the data, and so is one of about ${hi.toFixed(0)} points. We can’t tell the chatbot and YouTube apart, which is different from showing they’re equal.`
+    : `<b>The interval no longer includes 0.</b> If the averages and spread stayed exactly the same, groups about ${k}× larger would make the gap statistically detectable. Bigger samples don’t change the effect; they shrink the uncertainty around it.`;
+  const box = document.getElementById("cP"); box.querySelectorAll("svg").forEach(s => s.remove());
+  const W = box.clientWidth, H = 96, m = {l: 14, r: 14};
+  const svg = el("svg", {width: W, height: H, viewBox: `0 0 ${W} ${H}`}, box);
+  const x = v => m.l + (v + 4) / 18 * (W - m.l - m.r);
+  for (let v = -4; v <= 14; v += 2) { el("line", {x1: x(v), x2: x(v), y1: 20, y2: 62, stroke: v === 0 ? "#121212" : C.grid, "stroke-width": v === 0 ? 1.5 : 1}, svg); el("text", {x: x(v), y: 82, "text-anchor": "middle", "font-size": 10.5, fill: v === 0 ? "#121212" : C.mute}, svg).textContent = v; }
+  el("text", {x: x(0) + 6, y: 14, "font-size": 10.5, fill: "#121212"}, svg).textContent = "no difference";
+  el("line", {x1: x(lo), x2: x(hi), y1: 42, y2: 42, stroke: C.after, "stroke-width": 5, "stroke-linecap": "round", opacity: .55}, svg);
+  el("circle", {cx: x(DIFF), cy: 42, r: 7, fill: C.after}, svg);
 }
-const all = () => { draw4(); draw3(); };
+document.getElementById("nSlider").addEventListener("input", drawP);
+
+const all = () => { drawExcl(); drawMini(); drawWeek(); drawP(); };
 all(); let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(all, 120); });
 </script>
 </body>
