@@ -72,6 +72,16 @@
   .findings p { margin: 0; }
   .findings b { font-weight: 500; }
 
+  .guide { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 26px; }
+  .guide div { background: #fff; padding: 20px 22px; }
+  .guide h4 { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; font-weight: 500; margin: 0 0 8px; color: var(--accent); }
+  .guide p { font-size: 17px; line-height: 1.5; margin: 0 0 8px; }
+  .guide p.eg { font-size: 15.5px; color: var(--ink-2); margin: 0; }
+  @media (max-width: 760px) { .guide { grid-template-columns: 1fr; } }
+  .means { background: var(--accent-soft); border-radius: 8px; padding: 16px 20px; font-size: 17.5px; line-height: 1.55; margin: 18px 0 22px; }
+  .means b { font-weight: 500; }
+  .means p { margin: 0 0 10px; } .means p:last-child { margin: 0; }
+  .stats em { font-style: normal; display: block; font-size: 14px; color: var(--mute); margin-top: 6px; line-height: 1.4; }
   pre { background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 14px; line-height: 1.6; padding: 18px 20px; border-radius: 8px; overflow-x: auto; }
   code { font-family: var(--mono); font-size: .85em; background: var(--paper-2); padding: 1px 5px; border-radius: 4px; }
   pre code { background: none; padding: 0; font-size: inherit; }
@@ -101,14 +111,32 @@
 
   <div class="wrap">
     <div class="stats">
-      <div><b>4 / 4</b><span>studies reproduced to two decimal places</span></div>
-      <div><b>−5 to −9</b><span>points of loneliness after each 15-minute chat</span></div>
-      <div><b class="acc">0 / 7</b><span>days the chatbot group started less lonely than controls</span></div>
-      <div><b>p = 0.12</b><span>chatbot vs YouTube, compared directly</span></div>
+      <div><b>4 / 4</b><span>studies reproduced to two decimal places</span><em>My numbers came out the same as the paper’s. The study is solid.</em></div>
+      <div><b>−5 to −9</b><span>points of loneliness after each 15-minute chat</span><em>On a 0–100 scale. A real but modest dip, like going from 36 to 30.</em></div>
+      <div><b class="acc">0 / 7</b><span>days the chatbot group started less lonely than controls</span><em>The dip didn’t stick. Each morning they were back where non-users were.</em></div>
+      <div><b>p = 0.12</b><span>chatbot vs YouTube, compared directly</span><em>Too uncertain to call. The chatbot may help more than YouTube, or not.</em></div>
     </div>
   </div>
 
   <div class="wrap">
+    <section id="guide">
+      <div class="meta sn">00 — How to read the numbers</div>
+      <div class="read">
+        <h2>A two-minute guide</h2>
+        <p>You don’t need a statistics background to follow this page. These are the only terms it uses. Each comes with an example from this study.</p>
+      </div>
+      <div class="guide">
+        <div><h4>Loneliness score (0–100)</h4><p>Participants rated statements like “I feel left out” and “I feel isolated from others” on a 0–100 scale, where higher means lonelier. Their score is the average of three or four such statements.</p><p class="eg">Example: most groups here started between 31 and 46 out of 100.</p></div>
+        <div><h4>Points</h4><p>A change on that 0–100 scale. “−6.8 points” means the group’s average score went down by 6.8.</p><p class="eg">Example: 33.51 before a chat, 26.75 after, so a drop of 6.8 points.</p></div>
+        <div><h4>n</h4><p>How many people are in a group. Bigger groups give more reliable averages.</p><p class="eg">Example: n = 54 means 54 people chatted with the AI companion in Study 3.</p></div>
+        <div><h4>p-value</h4><p>How surprised you should be if there were really no difference. Small p (below 0.05, by convention) means the difference is unlikely to be just chance. Large p means the data can’t tell.</p><p class="eg">Example: p &lt; .001 means “almost certainly real”. p = 0.12 means “can’t tell”. That doesn’t mean “no difference”.</p></div>
+        <div><h4>Effect size (d)</h4><p>How big a change is compared with how much people normally vary. Roughly: 0.2 is small, 0.5 medium, 0.8 large.</p><p class="eg">Example: d = 0.25 for the chatbot is a small but real effect, noticeable rather than life-changing.</p></div>
+        <div><h4>t</h4><p>A step on the way to the p-value: the size of a difference divided by how noisy the data is. Bigger t means a clearer signal.</p><p class="eg">Example: t = 20.15 in Study 4 is huge because there were 300+ people, each measured 7 days.</p></div>
+        <div><h4>95% confidence interval [a, b]</h4><p>The range the true value most likely falls in. If the range doesn’t include 0, the effect is probably real.</p><p class="eg">Example: [−8.6, −3.8] means the true effect is likely somewhere between 3.8 and 8.6 points.</p></div>
+        <div><h4>“Reproduced to two decimals”</h4><p>I took the authors’ raw data, wrote my own code from scratch, and got exactly the numbers printed in their paper, e.g. 33.51 and 26.75.</p><p class="eg">It means the paper’s numbers were calculated and reported accurately.</p></div>
+      </div>
+    </section>
+
     <section id="question">
       <div class="meta sn">01 — The question</div>
       <div class="read">
@@ -136,7 +164,11 @@
           </tbody>
         </table>
       </div>
-      <p class="read" style="margin-top:22px">The part that worried me most was the exclusions. Study 3 dropped <b>305 of 601</b> people for failing a comprehension check. I put them all back. The chatbot group still got less lonely: 36.6 → 29.9, n = 105, p &lt; .001.</p>
+      <div class="means read">
+        <p><b>What these rows mean.</b> <b>Study 3:</b> people who chatted with the AI companion for 15 minutes dropped from 33.51 to 26.75 on the loneliness scale. <b>Study 4:</b> across all 7 days, the average chat took people from 36.64 to 30.74; the t of 20.15 says this drop is very clearly not chance.</p>
+        <p><b>Study 5:</b> the AI companion cut loneliness by 8.7 points and a plain AI assistant by only 2.1. The −6.08 says about 6 of that 6.6-point gap comes from one thing: people felt <em>heard</em> by the companion. <b>Study 6:</b> people only rated loneliness after chatting, so they couldn’t be influenced by answering the same question twice. The companion group still scored 11 points lower than people who used a basic bot.</p>
+      </div>
+      <p class="read" style="margin-top:22px">The part that worried me most was the exclusions. Study 3 dropped <b>305 of 601</b> people for failing a comprehension check. I put them all back. The chatbot group still got less lonely: 36.6 → 29.9, n = 105, p &lt; .001. In plain words: even including people who may not have followed the instructions, the drop is still there and still clear.</p>
     </section>
 
     <section id="reset">
@@ -157,6 +189,10 @@
       </figure>
       <div class="read">
         <p>Before each day’s chat, the chatbot group was no less lonely than the control group, on all seven days (p between 0.34 and 0.97). Across the week, their starting loneliness fell 11.6 points, against 10.2 for people who never used it. That difference isn’t significant (p = 0.36). A mixed model allows at most a small carry-over, about a third of a point a day (95% CI 0.04 to 0.66).</p>
+      </div>
+      <div class="means read">
+        <p><b>What this means.</b> Look at the black line (before chatting) and the grey line (people who never chatted). They sit almost on top of each other every day. If the chatbot had a lasting benefit, the black line would drift below the grey one as the week goes on. It doesn’t.</p>
+        <p><b>The p-values of 0.34 to 0.97</b> say the before-chat scores and the control scores are indistinguishable on every day. <b>Both lines fall</b> over the week (by about 11 and 10 points), probably because just taking part in a study, and being asked about your feelings daily, changes how people answer. <b>The “third of a point a day”</b> is the most the data allows for a lasting effect: across a week, at most about 2 points, small next to the 5–9 point dip each chat gives.</p>
       </div>
       <p class="pull">A caring chatbot works like a warm drink: it genuinely helps right now. By the next morning, the lift is gone.</p>
       <div class="read">
@@ -184,7 +220,11 @@
           </tbody>
         </table>
       </div>
-      <p class="read" style="margin-top:18px">The groups were small (37 to 58 people), so this doesn’t show YouTube works as well. It shows this data can’t separate them.</p>
+      <div class="means read" style="margin-top:18px">
+        <p><b>What this means.</b> <b>Drop</b> is how many points loneliness fell in 15 minutes. A negative drop (−4.9 for doing nothing) means loneliness went <em>up</em>.</p>
+        <p><b>vs doing nothing, p &lt; .001:</b> the chatbot is clearly better than sitting alone. <b>vs YouTube, p = 0.12:</b> the chatbot’s drop is about twice as big, but the groups are small, so a gap this size could easily be chance. We can’t say which is better. <b>vs a stranger, p = 0.92:</b> the drops are nearly identical (6.8 vs 7.1). As far as this data shows, 15 minutes with the chatbot felt about as good as 15 minutes with a real person.</p>
+        <p>The groups were small (37 to 58 people), so this doesn’t show YouTube works as well. It shows this data can’t separate them.</p>
+      </div>
     </section>
 
     <section id="findings">
@@ -195,8 +235,8 @@
         <li><p><b>It survives without the big exclusion.</b> Putting back the 305 excluded people doesn’t change Study 3’s result.</p></li>
         <li><p><b>The relief resets.</b> No meaningful build-up across seven days of daily chats.</p></li>
         <li><p><b>“On par with a human” holds.</b> “Better than YouTube” isn’t supported by a direct test.</p></li>
-        <li><p><b>Two numbers look swapped in the 2024 working paper.</b> In Study 5, the data gives the “performance” path as −1.16 vs the AI assistant and −2.70 vs the basic bot. The paper prints them the other way round. The data’s order is the sensible one, since the basic bot was rated far worse. The main conclusion, that feeling heard matters most, doesn’t change.</p></li>
-        <li><p><b>A small slip in a reliability check.</b> The scripts compute the “after” scale’s reliability on items 1, 3, 3 instead of 1, 2, 3 (α 0.963 vs 0.944). The scores use the right items, so no result changes.</p></li>
+        <li><p><b>Two numbers look swapped in the 2024 working paper.</b> In Study 5, the data gives the “performance” path as −1.16 vs the AI assistant and −2.70 vs the basic bot. The paper prints them the other way round. The data’s order is the sensible one, since the basic bot was rated far worse. The main conclusion, that feeling heard matters most, doesn’t change. In plain words: a labelling mix-up in the text, not a wrong result.</p></li>
+        <li><p><b>A small slip in a reliability check.</b> The scripts compute the “after” scale’s reliability on items 1, 3, 3 instead of 1, 2, 3 (α 0.963 vs 0.944). The scores use the right items, so no result changes. α (alpha) measures whether the three questions agree with each other; both values mean “very consistent”.</p></li>
       </ol>
     </section>
 
