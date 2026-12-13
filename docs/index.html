@@ -176,16 +176,21 @@
       <div class="read">
         <h2>The relief resets by the next day</h2>
         <p>Study 4 ran for a week. One group chatted with the AI every day and rated their loneliness before and after. A control group just rated their loneliness once a day. The paper reports the drop <em>within</em> each session, which is real every single day.</p>
-        <p>But if the chatbot helps, people should also start each day a little less lonely than those who never used it. Toggle the control group on and compare it with the black line.</p>
+        <p>But if the chatbot helps, people should also start each day a little less lonely than those who never used it. The chart below shows both.</p>
+      </div>
+      <div class="means read">
+        <p><b>How to read this chart.</b> Each dot is a group’s average loneliness score that day, from 0 to 100. <b>Higher on the chart = lonelier. Lower = less lonely.</b></p>
+        <p><b>Black open circles:</b> the chatbot group, just before that day’s chat. <b>Orange dots:</b> the same people right after 15 minutes of chatting. <b>The number between them</b> (like −8.8) is how much loneliness dropped during that one chat. <b>Grey line:</b> the control group, who never chatted, rating their loneliness once a day.</p>
+        <p><b>Lines sloping down</b> from left to right mean people felt less lonely as the week went on. The key question is whether the black line ends up <em>below</em> the grey line. That would show a lasting benefit.</p>
       </div>
       <figure class="card">
         <div class="controls" role="group" aria-label="Lines to show">
-          <button class="btn" data-line="after" aria-pressed="true">After chatting</button>
-          <button class="btn" data-line="before" aria-pressed="true">Before chatting</button>
-          <button class="btn" data-line="control" aria-pressed="false">Control group</button>
+          <button class="btn" data-line="after" aria-pressed="true"><span style="color:#c2410c">●</span> After chatting</button>
+          <button class="btn" data-line="before" aria-pressed="true">○ Before chatting</button>
+          <button class="btn" data-line="control" aria-pressed="true"><span style="color:#9a958c">●</span> Control group (no chatbot)</button>
         </div>
         <div class="chart" id="c4"><div class="tip"></div></div>
-        <figcaption>Loneliness, 0–100, mean per day. Chatbot group n = 314, control n = 362, everyone who completed all 7 days. Hover a point for the numbers.</figcaption>
+        <figcaption>Loneliness score, 0–100 (higher = lonelier), average per day. On a phone, tap a point to see its numbers. Chatbot group n = 314, control n = 362: everyone who completed all 7 days. Orange numbers = drop during that day’s 15-minute chat. Hover any point for all three values.</figcaption>
       </figure>
       <div class="read">
         <p>Before each day’s chat, the chatbot group was no less lonely than the control group, on all seven days (p between 0.34 and 0.97). Across the week, their starting loneliness fell 11.6 points, against 10.2 for people who never used it. That difference isn’t significant (p = 0.36). A mixed model allows at most a small carry-over, about a third of a point a day (95% CI 0.04 to 0.66).</p>
@@ -305,27 +310,38 @@ function tip(box, html, x, y) {
 }
 const hide = box => box.querySelector(".tip").style.opacity = 0;
 
-const show = {after:true, before:true, control:false};
+const show = {after:true, before:true, control:true};
 function draw4() {
   const box = document.getElementById("c4"); box.querySelectorAll("svg").forEach(s => s.remove());
-  const W = box.clientWidth, H = Math.max(260, Math.min(380, W * .5)), m = {l:44, r:18, t:14, b:34};
+  const W = box.clientWidth, sm = W < 560, H = Math.max(300, Math.min(420, W * .55)), m = {l:sm ? 44 : 62, r:sm ? 16 : 28, t:22, b:34};
   const svg = el("svg", {width:W, height:H, viewBox:`0 0 ${W} ${H}`}, box);
-  const x = d => m.l + (d - 1) / 6 * (W - m.l - m.r), y = v => m.t + (46 - v) / (46 - 25) * (H - m.t - m.b);
+  const x = d => m.l + (d - .55) / 6.9 * (W - m.l - m.r), y = v => m.t + (46 - v) / (46 - 25) * (H - m.t - m.b);
   for (let v = 25; v <= 45; v += 5) {
     el("line", {x1:m.l, x2:W - m.r, y1:y(v), y2:y(v), stroke:C.grid}, svg);
     el("text", {x:m.l - 8, y:y(v) + 4, "text-anchor":"end", "font-size":11, fill:C.mute}, svg).textContent = v;
   }
-  S4.forEach(r => { el("text", {x:x(r.day), y:H - 10, "text-anchor":"middle", "font-size":11, fill:C.mute}, svg).textContent = "Day " + r.day; });
-  if (show.after && show.before) S4.forEach(r => el("line", {x1:x(r.day), x2:x(r.day), y1:y(r.before) + 6, y2:y(r.after) - 6, stroke:C.after, "stroke-opacity":.35, "stroke-width":2}, svg));
+  S4.forEach(r => { el("text", {x:x(r.day), y:H - 10, "text-anchor":"middle", "font-size":11, fill:C.mute}, svg).textContent = (sm ? "D" : "Day ") + r.day; });
+  if (!sm) {
+    const ty = (m.t + H - m.b) / 2;
+    el("text", {x:14, y:ty, transform:`rotate(-90 14 ${ty})`, "text-anchor":"middle", "font-size":11, fill:C.mute}, svg).textContent = "Loneliness (0–100)";
+  }
+  el("text", {x:m.l + 6, y:m.t - 8, "font-size":10.5, fill:C.mute}, svg).textContent = "↑ lonelier";
+  el("text", {x:m.l + 6, y:H - m.b - 6, "font-size":10.5, fill:C.mute}, svg).textContent = "↓ less lonely";
+  if (show.after && show.before) S4.forEach(r => {
+    el("line", {x1:x(r.day), x2:x(r.day), y1:y(r.before) + 6, y2:y(r.after) - 6, stroke:C.after, "stroke-opacity":.35, "stroke-width":2}, svg);
+    const mid = (y(r.before) + y(r.after)) / 2, right = r.day < 7;
+    if (!sm) el("text", {x:x(r.day) + (right ? 7 : -7), y:mid + 4, "text-anchor":right ? "start" : "end", "font-size":sm ? 9.5 : 11, "font-weight":500, fill:C.after}, svg).textContent = "−" + (r.before - r.after).toFixed(1);
+  });
   const names = {after:"After chatting", before:"Before chatting", control:"Control (no chatbot)"};
   ["control", "before", "after"].filter(k => show[k]).forEach(k => {
     el("path", {d:S4.map((r, i) => (i ? "L" : "M") + x(r.day) + " " + y(r[k])).join(" "), fill:"none", stroke:C[k], "stroke-width":2.6, "stroke-linejoin":"round"}, svg);
-    const last = S4[6]; el("text", {x:x(7) - 4, y:y(last[k]) + (k === "after" ? 18 : k === "control" ? -10 : 18), "text-anchor":"end", "font-size":11, fill:C[k]}, svg).textContent = names[k];
+    const last = S4[6]; if (false) el("text", {x:x(7) - 4, y:y(last[k]) + (k === "after" ? 18 : k === "control" ? -10 : 18), "text-anchor":"end", "font-size":10.5, fill:C[k]}, svg).textContent = names[k];
     S4.forEach(r => {
       const c = el("circle", {cx:x(r.day), cy:y(r[k]), r:5, fill:k === "before" ? "#fff" : C[k], stroke:C[k], "stroke-width":2.4, style:"cursor:pointer"}, svg);
       const html = `Day ${r.day}<br>Before chat: ${r.before}<br>After chat: ${r.after}<br>Control: ${r.control}<br>Before vs control: p = ${r.p}`;
       c.addEventListener("mouseenter", () => tip(box, html, x(r.day), y(r[k])));
       c.addEventListener("mouseleave", () => hide(box));
+      if (!sm && k !== "control") el("text", {x:x(r.day), y:y(r[k]) + (k === "before" ? -11 : 19), "text-anchor":"middle", "font-size":10.5, fill:C[k]}, svg).textContent = r[k].toFixed(1);
     });
   });
 }
